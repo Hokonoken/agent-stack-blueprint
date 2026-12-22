@@ -151,7 +151,7 @@ body{margin:0}
   <span class="kicker">Blueprint · part 3 of 6</span>
   <h1>What the regulations actually ask of an agent stack, and which layer has to answer</h1>
   <p class="lede">Parts 1 and 2 drew the stack. Before deciding how to govern it, it is worth reading what the law asks, in the text, not in the vendor slide. Five sources matter for a European or Swiss deployment: the EU AI Act as amended in July 2026, NIS2, ISO/IEC 42001, the Swiss Data Protection Act, and FINMA's guidance for financial institutions. Most of what they ask is about records and control, not about the model.</p>
-  <div class="meta"><span>Hokonoken</span><span>September 2026</span><span>Reading time: 9 min</span><span>Not legal advice · Views are my own, not my employer's</span></div>
+  <div class="meta"><span>Hokonoken</span><span>September 2026 · updated December 2026</span><span>Reading time: 9 min</span><span>Not legal advice · Views are my own, not my employer's</span></div>
 
   <div class="takeaways">
     <h3>Three things to take away</h3>
@@ -205,13 +205,13 @@ body{margin:0}
     </div>
     <div>
       <h3>Swiss Federal Act on Data Protection, FADP, in force since 1 Sept 2023</h3>
-      <span class="when">Applies to any processing of personal data in Switzerland · AI bill expected for consultation by end 2026</span>
+      <span class="when">Applies to any processing of personal data in Switzerland · AI bill consultation scheduled for spring 2027</span>
       <ul>
         <li><strong>Art. 21</strong>: for a decision "based exclusively on automated processing" with legal or considerable adverse effect, the controller informs the person, who "may request that the automated individual decision be reviewed by a natural person".</li>
         <li><strong>Art. 22</strong>: a data protection impact assessment "if processing is likely to result in a high risk", carried out "beforehand".</li>
         <li><strong>Art. 7</strong>: protection by design "from the planning stage"; <strong>Art. 8</strong>: "a level of data security appropriate to the risk"; <strong>Art. 12</strong>: a record of processing activities; <strong>Art. 24</strong>: breaches notified to the FDPIC "as quickly as possible".</li>
       </ul>
-      <p>Switzerland has no AI act. On 12 February 2025 the Federal Council chose a sector-by-sector approach and announced that Switzerland would ratify the Council of Europe AI Convention; Switzerland signed the Convention on 27 March 2025, and the implementing bill is expected for consultation by the end of 2026.</p>
+      <p>Switzerland has no AI act. On 12 February 2025 the Federal Council chose a sector-by-sector approach and announced that Switzerland would ratify the Council of Europe AI Convention; Switzerland signed the Convention on 27 March 2025, and the consultation on the implementing bill is scheduled to begin in spring 2027.</p>
     </div>
     <div class="span">
       <h3>FINMA Guidance 08/2024, 18 Dec 2024</h3>
@@ -259,18 +259,18 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 @media (min-width:641px){body{zoom:1.3}}
 </style>
 <text class="mh" x="389" y="40" text-anchor="middle">Identity</text>
-<text class="mh" x="508" y="40" text-anchor="middle">Ingress &</text>
+<text class="mh" x="508" y="40" text-anchor="middle">Ingress &amp;</text>
 <text class="mh" x="508" y="54" text-anchor="middle">authorization</text>
-<text class="mh" x="626" y="40" text-anchor="middle">Sandbox &</text>
+<text class="mh" x="626" y="40" text-anchor="middle">Sandbox &amp;</text>
 <text class="mh" x="626" y="54" text-anchor="middle">agent runtime</text>
 <text class="mh" x="745" y="40" text-anchor="middle">MCP gateway</text>
-<text class="mh" x="745" y="54" text-anchor="middle">& tools</text>
+<text class="mh" x="745" y="54" text-anchor="middle">&amp; tools</text>
 <text class="mh" x="864" y="40" text-anchor="middle">Model gateway,</text>
 <text class="mh" x="864" y="54" text-anchor="middle">guardrails, serving</text>
 <text class="mh" x="982" y="40" text-anchor="middle">Registry,</text>
 <text class="mh" x="982" y="54" text-anchor="middle">Git, images</text>
 <text class="mh" x="1101" y="40" text-anchor="middle">Observability</text>
-<text class="mh" x="1101" y="54" text-anchor="middle">& logs</text>
+<text class="mh" x="1101" y="54" text-anchor="middle">&amp; logs</text>
 <line class="gl" x1="20" y1="76" x2="1160" y2="76"/>
 <text class="rq" x="20" y="99">AI Act art. 12, 26(6)</text>
 <text class="rs" x="20" y="112">Automatic event logs, kept ≥ 6 months</text>
@@ -371,7 +371,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   <p><strong>The inventory is the easy win.</strong> FINMA §2.2 and ISO 42001 both start with an inventory carrying a risk class. The model registry, the MCP catalog, the agent definitions in Git, the signed images: the stack already has the four lists. Joining them into one inventory with a risk class per agent is mostly discipline, and it is the first thing a supervisor asks for.</p>
 
   <h2>What changed in July 2026, and what did not</h2>
-  <p>Regulation (EU) 2026/1744, the "Digital Omnibus on AI", was published on 24 July 2026 and entered into force on 27 July. It moves the application date of the high-risk obligations to 2 December 2027 for Annex III systems and 2 August 2028 for systems embedded in regulated products, and narrows the definition of a safety component. It does not touch the content of Articles 9 to 15 or Article 26, and it does not move Article 50: since 2 August 2026, providers must design AI systems that interact with people so that those people are told they are dealing with an AI, and deployers carry their own disclosure duties for synthetic content, with a four-month transition to 2 December 2026 for synthetic-media systems already on the market. Sixteen months more to build the evidence chain; no more time on transparency.</p>
+  <p>Regulation (EU) 2026/1744, the "Digital Omnibus on AI", was published on 24 July 2026 and entered into force on 27 July. It moves the application date of the high-risk obligations to 2 December 2027 for Annex III systems and 2 August 2028 for systems embedded in regulated products, and narrows the definition of a safety component. It does not touch the content of Articles 9 to 15 or Article 26, and it does not move Article 50: since 2 August 2026, providers must design AI systems that interact with people so that those people are told they are dealing with an AI, and deployers carry their own disclosure duties for synthetic content, with a four-month transition, which ended on 2 December 2026, for synthetic-media systems already on the market. Sixteen months more to build the evidence chain; no more time on transparency.</p>
 
   <div class="gaps">
     <p><strong>What this means for the stack of parts 1 and 2.</strong> Nothing in the five texts requires a specific product. They require that logs exist and are kept, that a person can stop the system and be shown to have had the authority to, that the system is only used for its purpose, that there is an inventory, and that incidents are reported on a clock. The open-source stack produces the raw material for all of it. The two rows it does not answer, oversight and intended use, are where the next part goes.</p>
@@ -394,12 +394,12 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   <div class="sources">
     <strong>Sources</strong>
     <ol>
-      <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Regulation (EU) 2024/1689</a> (AI Act) and <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng">Regulation (EU) 2026/1744</a> (Digital Omnibus on AI), EUR-Lex; article texts checked on 22 September 2026</li>
+      <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Regulation (EU) 2024/1689</a> (AI Act) and <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng">Regulation (EU) 2026/1744</a> (Digital Omnibus on AI), EUR-Lex; article texts checked on 22 September 2026; application dates checked again on 22 December 2026 against the <a href="https://artificialintelligenceact.eu/implementation-timeline/">implementation timeline</a> at artificialintelligenceact.eu</li>
       <li><a href="https://eur-lex.europa.eu/eli/dir/2022/2555/oj">Directive (EU) 2022/2555</a> (NIS2), Articles 20, 21 and 23</li>
       <li>ISO/IEC 42001:2023, Annex A control list</li>
       <li><a href="https://www.fedlex.admin.ch/eli/cc/2022/491/en">Federal Act on Data Protection</a> (FADP, SR 235.1), Fedlex, English translation, Articles 7, 8, 12, 21, 22, 24</li>
       <li><a href="https://www.finma.ch/en/news/2024/12/20241218-mm-finma-am-08-24/">FINMA Guidance 08/2024</a>, Governance and risk management when using artificial intelligence, 18 December 2024, sections 2.1 to 2.7</li>
-      <li><a href="https://www.admin.ch/gov/en/start/documentation/media-releases.msg-id-104110.html">Federal Council, "AI regulation: Federal Council to ratify Council of Europe Convention"</a>, media release of 12 February 2025 (decision and sector-specific approach); <a href="https://www.admin.ch/gov/en/start/documentation/media-releases.msg-id-104646.html">"Switzerland signs Council of Europe Convention on AI"</a>, media release of 27 March 2025 (signature)</li>
+      <li><a href="https://www.admin.ch/gov/en/start/documentation/media-releases.msg-id-104110.html">Federal Council, "AI regulation: Federal Council to ratify Council of Europe Convention"</a>, media release of 12 February 2025 (decision and sector-specific approach); <a href="https://www.admin.ch/gov/en/start/documentation/media-releases.msg-id-104646.html">"Switzerland signs Council of Europe Convention on Artificial Intelligence"</a>, media release of 26 March 2025 (signature on 27 March 2025); <a href="https://www.admin.ch/en/newnsb/s2TQiUUjrA5D">"Federal Council takes note of interim progress on AI regulation"</a>, media release of 28 October 2026 (consultation scheduled to begin in spring 2027)</li>
       <li><a href="https://developers.redhat.com/articles/2026/07/20/architect-open-blueprint-cloud-native-ai-agents">Architect an open blueprint for cloud-native AI agents</a>, Red Hat Developer, 20 July 2026, for the stack and the "human approval" gap</li>
     </ol>
     <p>Independent work, not affiliated with any regulator, standards body or vendor named. Not legal advice. Views are my own and do not represent the position of my employer. Text and diagrams: <a href="../LICENSE.md">CC BY 4.0</a>; quoted code and documents stay under their own licences.</p>
