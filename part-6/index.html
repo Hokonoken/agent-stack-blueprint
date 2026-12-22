@@ -8,6 +8,7 @@
 <meta name="description" content="Part 6 of the open agent stack blueprint: Rolling out a model blue/green.">
 <title>Blue-Green Model Rollouts</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 :root{
   --bg:#F3F5F8; --surface:#FFFFFF; --ink:#131A24; --muted:#5A6675; --line:#D5DBE3; --band:#E9EDF3;
@@ -192,15 +193,87 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 
 /* desktop scale: reads like a 130 % browser zoom, phones untouched */
 @media (min-width:641px){body{zoom:1.3}}
+
+/* === HOKONOKEN THEME (same configuration as the home page) === */
+header.hud-header { display:block; }
+.hud-header .container { width:100%; }
+svg text { fill:currentColor; }
+
+/* same format as the home page: framed title, section markers, status in the top bar */
+h1 { position:relative; align-self:flex-start; padding:.5rem 1rem; margin:.25rem 0 .5rem; }
+h1::before, h1::after { content:""; position:absolute; width:12px; height:12px; border-color:var(--accent-cyan); border-style:solid; }
+h1::before { top:0; left:0; border-width:2px 0 0 2px; animation:lock-on-top 1.1s cubic-bezier(.16,1,.3,1) .15s both; }
+h1::after  { bottom:0; right:0; border-width:0 2px 2px 0; animation:lock-on-bottom 1.1s cubic-bezier(.16,1,.3,1) .15s both; }
+@keyframes lock-on-top    { from { opacity:0; transform:translate(-26px,-26px); } to { opacity:1; transform:translate(0,0); } }
+@keyframes lock-on-bottom { from { opacity:0; transform:translate(26px,26px); }  to { opacity:1; transform:translate(0,0); } }
+.kicker { letter-spacing:.08em; }
+h2::before { content:"\229E"; color:var(--accent-cyan); font-size:.62em; margin-right:.55em; vertical-align:.12em; }
+.hud-status { color:var(--text-muted); white-space:nowrap; }
+@media (max-width:1099px) { .hud-status { display:none; } }
+:not(pre) > code { overflow-wrap:anywhere; }
+/* one dark palette whatever the viewer's theme; diagram colours keep their meaning */
+:root:root:root { --bg:#090A0F; --surface:#11131C; --ink:#F1F5F9; --muted:#94A3B8; --line:#262A38; --band:#161926; --cncf:#B39DFF; --nv:#86CB3C; --ms:#84ADFF; --lf:#94A1B2; --us:#FB923C;
+  --accent-cyan:#00F0FF; --accent-amber:#FF9E00; --text-muted:#64748B;
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark; }
+body {
+  background-color:var(--bg);
+  background-image:linear-gradient(to right,rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:40px 40px;
+  font-family:var(--font-sans); -webkit-font-smoothing:antialiased; padding-top:0;
+}
+h1,h2,h3 { font-family:var(--font-sans); letter-spacing:-.02em; }
+h1 { font-weight:700; line-height:1.15; }
+.kicker,.eyebrow,.sn,td.n,.series li span,figcaption code,td code,code,pre,pre.cfg,.cfgblock .src,.law .when { font-family:var(--font-mono); }
+.kicker,.eyebrow { color:var(--accent-cyan); }
+a { color:var(--accent-cyan); text-decoration-color:rgba(0,240,255,.35); text-underline-offset:3px; transition:color .2s ease,text-shadow .2s ease; }
+a:hover { text-shadow:0 0 8px rgba(0,240,255,.6); }
+a:focus-visible { outline:2px solid var(--accent-cyan); outline-offset:3px; }
+.sources a,footer a { color:inherit; }
+.sn a,td.n,.series li span,.series li span a { color:var(--accent-cyan); }
+.meta { font-family:var(--font-mono); font-size:.72em; color:var(--text-muted); }
+.takeaways,.tblbox,.svgbox,.notice,.caveats,.cv { border-color:rgba(255,255,255,.08); border-radius:4px; }
+.takeaways h3 { font-family:var(--font-mono); color:var(--muted); }
+.cta { background:rgba(255,158,0,.08); border:1px solid rgba(255,158,0,.25); border-left:3px solid var(--accent-amber); border-radius:4px; }
+.cta strong { color:var(--accent-amber); font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.06em; font-size:.8em; }
+.notice { border-style:solid; border-left:3px solid var(--accent-amber); background:rgba(255,158,0,.06); }
+th { font-family:var(--font-mono); letter-spacing:.06em; }
+a.btn { font-family:var(--font-mono); color:var(--accent-cyan); background:rgba(0,240,255,.05); border:1px solid rgba(0,240,255,.35); border-radius:2px; padding:.45rem .9rem; }
+a.btn:hover,a.btn:focus-visible { background:var(--accent-cyan); color:var(--bg); text-shadow:none; box-shadow:0 0 15px rgba(0,240,255,.4); }
+pre,pre.cfg { border:1px solid rgba(255,255,255,.08); border-radius:4px; }
+hr { border-top-color:rgba(255,255,255,.08); }
+
+/* top bar */
+.hud-header {
+  position:sticky; top:0; z-index:100; margin:0 -20px 32px; padding:0 20px;
+  border-bottom:1px solid rgba(255,255,255,.08); background:rgba(9,10,15,.85); backdrop-filter:blur(12px);
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase;
+}
+.hud-header .container { max-width:960px; margin:0 auto; height:46px; display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:1rem; }
+.hud-header .brand { color:var(--ink); font-weight:600; display:flex; align-items:center; gap:.5rem; text-decoration:none; }
+.hud-header .brand::before { content:""; width:8px; height:8px; background:var(--accent-cyan); box-shadow:0 0 8px var(--accent-cyan); animation:pulse-telemetry 3s infinite ease-in-out; }
+.hud-nav { display:flex; gap:1.25rem; }
+.hud-nav a { color:var(--muted); text-decoration:none; white-space:nowrap; }
+.hud-nav a:hover { color:var(--accent-cyan); }
+@media (max-width:559px) { .hud-nav a:not(:first-child) { display:none; } }
+@keyframes pulse-telemetry { 0%,100% { opacity:1; box-shadow:0 0 8px var(--accent-cyan); } 50% { opacity:.35; box-shadow:0 0 2px var(--accent-cyan); } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 </style>
 </head>
 <body>
+<header class="hud-header">
+  <div class="container">
+    <a class="brand" href="https://hokonoken.github.io/">Hokonoken</a>
+    <span class="hud-status">Not legal advice</span>
+    <nav class="hud-nav"><a href="../">Agent stack blueprint</a><a href="https://github.com/Hokonoken">github.com/Hokonoken</a></nav>
+  </div>
+</header>
 <nav class="sn"><a href="../part-5/">&larr; Part 5</a><a href="../">All six parts</a><a href="../">Back to the index</a></nav>
 <div class="post">
   <span class="kicker">Blueprint · part 6 of 6</span>
   <h1>Rolling out a model blue/green: changing the stack without breaking what parts 3 to 5 established</h1>
   <p class="lede">A model is the component that changes most often and that the regulations watch most closely: new weights, a new quantization, a new inference engine. This last part shows how a new version enters production on the stack of parts 1 and 2, with the two properties the previous parts demand: nothing in the evidence chain breaks during the switch, and no human signs blind.</p>
-  <div class="meta"><span>Hokonoken</span><span>September 2026</span><span>Reading time: 9 min</span><span>Views are my own, not my employer's</span></div>
+  <div class="meta"><span>Hokonoken</span><span>September 2026 · updated December 2026</span><span>Reading time: 9 min</span><span>Views are my own, not my employer's</span></div>
 
   <div class="takeaways">
     <h3>Three things to take away</h3>
@@ -242,7 +315,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 <g class="bar"><rect x="20" y="424" width="1140" height="60"/><text class="s" x="36" y="446">Products: Envoy Gateway or Kuadrant + Gateway API inference extension (route, weights) · llm-d (pools, pod choice) · vLLM (engine) · KServe (lifecycle)</text><text class="s" x="36" y="464">· Kubeflow or OpenShift AI model registry · Argo CD and Argo Rollouts · cosign · Prometheus, DCGM · NeMo Guardrails, Agent Governance Toolkit (replayed sets)</text></g>
 </svg>
   </div>
-  <figcaption>Two llm-d pools behind one HTTPRoute. Green starts at zero, receives mirrored traffic, passes the analysis, then takes requests in steps while blue stays warm. The orange box is the gate: measurements and replayed sets, criteria written before the run, a person who promotes and whose approval is recorded. Mechanism documented by llm-d for gateway mode; on classic KServe, the equivalent is the canary via <code>canaryTrafficPercent</code>, in serverless mode only.</figcaption>
+  <figcaption>Two llm-d pools behind one HTTPRoute. Green starts at zero, receives mirrored traffic, passes the analysis, then takes requests in steps while blue stays warm. The orange box is the gate: measurements and replayed sets, criteria written before the run, a person who promotes and whose approval is recorded. Mechanism documented by llm-d for gateway mode; on classic KServe, the equivalent is the canary: <code>canaryTrafficPercent</code> in Knative (serverless) mode, <code>spec.canary</code> with <code>trafficPercent</code> in Standard mode on the Gateway API since v0.21.</figcaption>
 </figure>
 
 <div class="post">
@@ -261,11 +334,11 @@ pre.cfg{font-size:13.5px;line-height:1.6}
     - <span class="k">name</span>: <span class="v">inference-gateway</span>
   <span class="k">rules</span>:
     - <span class="k">backendRefs</span>:
-        - <span class="k">group</span>: <span class="v">inference.networking.x-k8s.io</span>
+        - <span class="k">group</span>: <span class="v">inference.networking.k8s.io</span>
           <span class="k">kind</span>: <span class="v">InferencePool</span>
           <span class="k">name</span>: <span class="v">vllm-gpt-oss-120b</span><span class="c">          # blue, the version in production</span>
           <span class="k">weight</span>: <span class="n">90</span>
-        - <span class="k">group</span>: <span class="v">inference.networking.x-k8s.io</span>
+        - <span class="k">group</span>: <span class="v">inference.networking.k8s.io</span>
           <span class="k">kind</span>: <span class="v">InferencePool</span>
           <span class="k">name</span>: <span class="v">vllm-gpt-oss-120b-new</span><span class="c">      # green, the candidate</span>
           <span class="k">weight</span>: <span class="n">10</span></pre>
@@ -318,7 +391,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
                 <span class="k">restartPolicy</span>: <span class="v">Never</span>
                 <span class="k">containers</span>:
                   - <span class="k">name</span>: <span class="v">garak</span>
-                    <span class="k">image</span>: <span class="v">registry.example.internal/garak:0.17.0</span><span class="c">   # NVIDIA garak, Apache 2.0</span>
+                    <span class="k">image</span>: <span class="v">registry.example.internal/garak:0.18.0</span><span class="c">   # NVIDIA garak, Apache 2.0</span>
                     <span class="k">env</span>:
                       - <span class="k">name</span>: <span class="v">OPENAICOMPATIBLE_API_KEY</span>
                         <span class="k">valueFrom</span>: <span class="v">{ secretKeyRef: { name: gateway-eval-key, key: token } }</span>
@@ -343,8 +416,8 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   <h2>What the analysis must contain, and why</h2>
   <div class="rules">
     <div><h3>Measurements under mirrored traffic</h3><p>p95 latency and time to first token, error and refusal rates, GPU seconds per request, compared with blue over the same window. Article 15 asks for "an appropriate level of accuracy, robustness and cybersecurity" maintained throughout the lifecycle; FINMA §2.4 asks for performance indicators "defined in advance".</p></div>
-    <div><h3>A golden prompt set</h3><p>A fixed set of prompts with reference answers, versioned with the policies, scored on green and blue with the same rubric. Article 9(6) asks for testing "against prior defined metrics and probabilistic thresholds". If a model scores the answers, it must not be the candidate: a model grading itself is not a test.</p></div>
-    <div><h3>Adversarial probes, with garak</h3><p>garak is NVIDIA's open-source LLM vulnerability scanner (Apache 2.0, v0.17.0 in September 2026): probe families for prompt injection, injections buried in documents, system-prompt extraction, encoding tricks, jailbreaks and training-data leakage, each with its detector, aimed at any OpenAI-compatible endpoint. Fired at green through the gateway, guardrails in front, it tests the pair that will be in production. It writes a JSONL report and a hit log; the run on blue is the baseline, and the criterion is zero new hits. This is article 15(5)'s "adversarial examples" and "model evasion", and FINMA's tests "before and after changes", run rather than assumed. The report stays with the rollout, for the auditor's table of part 5.</p></div>
+    <div><h3>A golden prompt set</h3><p>A fixed set of prompts with reference answers, versioned with the policies, scored on green and blue with the same rubric. Article 9(8) asks for testing "against prior defined metrics and probabilistic thresholds". If a model scores the answers, it must not be the candidate: a model grading itself is not a test.</p></div>
+    <div><h3>Adversarial probes, with garak</h3><p>garak is NVIDIA's open-source LLM vulnerability scanner (Apache 2.0, v0.18.0 in December 2026): probe families for prompt injection, injections buried in documents, system-prompt extraction, encoding tricks, jailbreaks and training-data leakage, each with its detector, aimed at any OpenAI-compatible endpoint. Fired at green through the gateway, guardrails in front, it tests the pair that will be in production. It writes a JSONL report and a hit log; the run on blue is the baseline, and the criterion is zero new hits. This is article 15(5)'s "adversarial examples" and "model evasion", and FINMA's tests "before and after changes", run rather than assumed. The report stays with the rollout, for the auditor's table of part 5.</p></div>
     <div><h3>Policy set through the agent</h3><p>Recorded tool-call scenarios run through the harness with green as the model and the same policies: the ones that must be refused are refused, the ones that must succeed still succeed. A model that refuses everything fails this check too. This is how a model change is checked against part 4 rather than around it.</p></div>
     <div><h3>Cost known before promotion</h3><p>Tokens and GPU seconds per request from the shadow window, against the budget set for the model name. Not a regulatory row, but the one that gets a rollout reversed a week later if it is skipped.</p></div>
     <div><h3>A person promotes, and it is recorded</h3><p>The Rollout pauses before the weights move; the six results and the diff against blue are in front of whoever resumes it. Article 14 asks for the ability to intervene and interrupt; article 26(2) for authority; article 11 for documentation kept up to date, so the model card changes in the same step.</p></div>
@@ -359,8 +432,8 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   </ul>
 
   <h2>Two things to check on your cluster, not on paper</h2>
-  <p><strong>Which serving mode you are on.</strong> The two-pool rollout above is llm-d in gateway mode. On classic KServe, the canary via <code>canaryTrafficPercent</code> is documented for serverless mode; in RawDeployment mode, doing the same through HTTPRoute weights is an open request in the KServe project as of September 2026. Open Data Hub and OpenShift AI can be configured either way, so this is the first thing to find out.</p>
-  <p><strong>Whether your ingress can mirror traffic.</strong> The shadow phase assumes the gateway can copy requests to green without serving its answers. Envoy can; whether your chart exposes it is another matter. If it does not, replaying recorded prompts against green is a weaker but honest substitute, and it is what the Job provider runs anyway.</p>
+  <p><strong>Which serving mode you are on.</strong> The two-pool rollout above is llm-d in gateway mode. On classic KServe, the canary via <code>canaryTrafficPercent</code> is documented for Knative (serverless) mode; in Standard mode (formerly RawDeployment), KServe v0.21 (25 September 2026) sets the HTTPRoute weights from the <code>trafficPercent</code> of each <code>spec.canary</code> entry, with the Gateway API only, not with Kubernetes Ingress. Open Data Hub and OpenShift AI can be configured either way, so this is the first thing to find out.</p>
+  <p><strong>Whether your ingress can mirror traffic.</strong> The shadow phase assumes the gateway can copy requests to green without serving its answers. Envoy can; the llm-d guide now has an optional step for it, the Gateway API <code>RequestMirror</code> filter, and warns that support for an InferencePool as the mirror target depends on the gateway. If yours does not support it, replaying recorded prompts against green is a weaker but honest substitute, and it is what the Job provider runs anyway.</p>
 
   <div class="gaps">
     <p><strong>Where this leaves the series.</strong> Part 1 drew the stack, part 2 rebuilt it from open projects, part 3 read what the regulations ask, part 4 showed how a governance toolkit enforces it, part 5 what gets recorded and what cannot be proven, and this part how the stack changes without losing any of it. Every component named is public and open. What is not in any of them, and what every one of the six parts ran into, is the same three things: a surface where a human oversees and approves, the local regulatory regime as content, and proof to an outsider. Those are not products yet. They are where the work is.</p>
@@ -384,11 +457,11 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   <div class="sources">
     <strong>Sources</strong>
     <ol>
-      <li><a href="https://llm-d.ai/docs/0.8/operations/rollouts/blue-green-update">llm-d, Blue-Green Update</a> (gateway mode; two InferencePools, HTTPRoute weights, keep the original pool for rollback)</li>
+      <li><a href="https://llm-d.ai/docs/operations/rollouts/blue-green-update">llm-d, Blue-Green Update</a>, v1.1 (v1.1.0, 7 December 2026), read December 2026 (gateway mode; two InferencePools, optional <code>RequestMirror</code> step, HTTPRoute weights, keep the original pool for rollback); first read in September 2026 as the <a href="https://llm-d.ai/docs/0.8/operations/rollouts/blue-green-update">v0.8 page</a>, now marked no longer maintained</li>
       <li><a href="https://gateway-api-inference-extension.sigs.k8s.io/">Gateway API Inference Extension</a>, InferencePool and endpoint picker</li>
-      <li><a href="https://kserve.github.io/website/docs/model-serving/predictive-inference/rollout-strategies/canary">KServe canary rollout</a>; <a href="https://github.com/kserve/kserve/issues/5335">kserve/kserve #5335</a>, canary weights in RawDeployment mode</li>
-      <li><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.17/html/argo_rollouts/routing-traffic-by-using-argo-rollouts">Argo Rollouts in OpenShift GitOps</a>; Argo Rollouts documentation, AnalysisTemplate, Prometheus and Job providers</li>
-      <li><a href="https://github.com/NVIDIA/garak">NVIDIA/garak</a>, Apache 2.0, v0.17.0 (9 September 2026); probe families in <code>garak/probes/</code>, the OpenAI-compatible target in <code>garak/generators/openai.py</code>, <code>--spec</code> and <code>--generator_options</code> in <a href="https://reference.garak.ai/">reference.garak.ai</a></li>
+      <li><a href="https://kserve.github.io/website/docs/model-serving/predictive-inference/rollout-strategies/canary">KServe canary rollout</a>, version 0.21, read December 2026; <a href="https://github.com/kserve/kserve/pull/5912">kserve/kserve #5912</a>, canary traffic splitting on RawDeployment HTTPRoutes, in v0.21.0 (25 September 2026); <a href="https://github.com/kserve/kserve/issues/5335">kserve/kserve #5335</a>, the request for canary weights in RawDeployment mode, still open in December 2026</li>
+      <li><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.22/html/argo_rollouts/routing-traffic-by-using-argo-rollouts">Argo Rollouts in OpenShift GitOps</a> (1.22, read in its source, <a href="https://github.com/openshift/openshift-docs/blob/gitops-docs-1.22/argo_rollouts/routing-traffic-by-using-argo-rollouts.adoc">openshift/openshift-docs, branch gitops-docs-1.22</a>, December 2026); Argo Rollouts documentation, AnalysisTemplate, Prometheus and Job providers</li>
+      <li><a href="https://github.com/NVIDIA/garak">NVIDIA/garak</a>, Apache 2.0, v0.18.0 (4 December 2026; v0.17.0 of 9 September 2026 when first read); probe families in <code>garak/probes/</code>, the OpenAI-compatible target in <code>garak/generators/openai.py</code>, <code>--spec</code> and <code>--generator_options</code> in <a href="https://reference.garak.ai/">reference.garak.ai</a></li>
       <li><a href="https://artificialintelligenceact.eu/article/9/">EU AI Act, article 9</a>, <a href="https://artificialintelligenceact.eu/article/15/">article 15</a>, <a href="https://artificialintelligenceact.eu/article/14/">article 14</a>, <a href="https://artificialintelligenceact.eu/article/11/">article 11</a>; <a href="https://www.finma.ch/en/news/2024/12/20241218-mm-finma-am-08-24/">FINMA Guidance 08/2024</a>, section 2.4</li>
     </ol>
     <p>Independent work, not affiliated with the CNCF, Red Hat, NVIDIA or Microsoft. Product names belong to their owners. Views are my own and do not represent the position of my employer. Text and diagrams: <a href="../LICENSE.md">CC BY 4.0</a>; quoted code and documents stay under their own licences.</p>

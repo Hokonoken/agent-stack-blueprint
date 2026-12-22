@@ -8,6 +8,7 @@
 <meta name="description" content="Part 4 of the open agent stack blueprint: Action governance with Microsoft's Agent Governance Toolkit.">
 <title>AGT in the Agent Stack</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 :root{
   --bg:#F3F5F8; --surface:#FFFFFF; --ink:#131A24; --muted:#5A6675; --line:#D5DBE3; --band:#E9EDF3;
@@ -182,15 +183,87 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 
 /* desktop scale: reads like a 130 % browser zoom, phones untouched */
 @media (min-width:641px){body{zoom:1.3}}
+
+/* === HOKONOKEN THEME (same configuration as the home page) === */
+header.hud-header { display:block; }
+.hud-header .container { width:100%; }
+svg text { fill:currentColor; }
+
+/* same format as the home page: framed title, section markers, status in the top bar */
+h1 { position:relative; align-self:flex-start; padding:.5rem 1rem; margin:.25rem 0 .5rem; }
+h1::before, h1::after { content:""; position:absolute; width:12px; height:12px; border-color:var(--accent-cyan); border-style:solid; }
+h1::before { top:0; left:0; border-width:2px 0 0 2px; animation:lock-on-top 1.1s cubic-bezier(.16,1,.3,1) .15s both; }
+h1::after  { bottom:0; right:0; border-width:0 2px 2px 0; animation:lock-on-bottom 1.1s cubic-bezier(.16,1,.3,1) .15s both; }
+@keyframes lock-on-top    { from { opacity:0; transform:translate(-26px,-26px); } to { opacity:1; transform:translate(0,0); } }
+@keyframes lock-on-bottom { from { opacity:0; transform:translate(26px,26px); }  to { opacity:1; transform:translate(0,0); } }
+.kicker { letter-spacing:.08em; }
+h2::before { content:"\229E"; color:var(--accent-cyan); font-size:.62em; margin-right:.55em; vertical-align:.12em; }
+.hud-status { color:var(--text-muted); white-space:nowrap; }
+@media (max-width:1099px) { .hud-status { display:none; } }
+:not(pre) > code { overflow-wrap:anywhere; }
+/* one dark palette whatever the viewer's theme; diagram colours keep their meaning */
+:root:root:root { --bg:#090A0F; --surface:#11131C; --ink:#F1F5F9; --muted:#94A3B8; --line:#262A38; --band:#161926; --cncf:#B39DFF; --nv:#86CB3C; --ms:#84ADFF; --lf:#94A1B2; --us:#FB923C;
+  --accent-cyan:#00F0FF; --accent-amber:#FF9E00; --text-muted:#64748B;
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark; }
+body {
+  background-color:var(--bg);
+  background-image:linear-gradient(to right,rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:40px 40px;
+  font-family:var(--font-sans); -webkit-font-smoothing:antialiased; padding-top:0;
+}
+h1,h2,h3 { font-family:var(--font-sans); letter-spacing:-.02em; }
+h1 { font-weight:700; line-height:1.15; }
+.kicker,.eyebrow,.sn,td.n,.series li span,figcaption code,td code,code,pre,pre.cfg,.cfgblock .src,.law .when { font-family:var(--font-mono); }
+.kicker,.eyebrow { color:var(--accent-cyan); }
+a { color:var(--accent-cyan); text-decoration-color:rgba(0,240,255,.35); text-underline-offset:3px; transition:color .2s ease,text-shadow .2s ease; }
+a:hover { text-shadow:0 0 8px rgba(0,240,255,.6); }
+a:focus-visible { outline:2px solid var(--accent-cyan); outline-offset:3px; }
+.sources a,footer a { color:inherit; }
+.sn a,td.n,.series li span,.series li span a { color:var(--accent-cyan); }
+.meta { font-family:var(--font-mono); font-size:.72em; color:var(--text-muted); }
+.takeaways,.tblbox,.svgbox,.notice,.caveats,.cv { border-color:rgba(255,255,255,.08); border-radius:4px; }
+.takeaways h3 { font-family:var(--font-mono); color:var(--muted); }
+.cta { background:rgba(255,158,0,.08); border:1px solid rgba(255,158,0,.25); border-left:3px solid var(--accent-amber); border-radius:4px; }
+.cta strong { color:var(--accent-amber); font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.06em; font-size:.8em; }
+.notice { border-style:solid; border-left:3px solid var(--accent-amber); background:rgba(255,158,0,.06); }
+th { font-family:var(--font-mono); letter-spacing:.06em; }
+a.btn { font-family:var(--font-mono); color:var(--accent-cyan); background:rgba(0,240,255,.05); border:1px solid rgba(0,240,255,.35); border-radius:2px; padding:.45rem .9rem; }
+a.btn:hover,a.btn:focus-visible { background:var(--accent-cyan); color:var(--bg); text-shadow:none; box-shadow:0 0 15px rgba(0,240,255,.4); }
+pre,pre.cfg { border:1px solid rgba(255,255,255,.08); border-radius:4px; }
+hr { border-top-color:rgba(255,255,255,.08); }
+
+/* top bar */
+.hud-header {
+  position:sticky; top:0; z-index:100; margin:0 -20px 32px; padding:0 20px;
+  border-bottom:1px solid rgba(255,255,255,.08); background:rgba(9,10,15,.85); backdrop-filter:blur(12px);
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase;
+}
+.hud-header .container { max-width:960px; margin:0 auto; height:46px; display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:1rem; }
+.hud-header .brand { color:var(--ink); font-weight:600; display:flex; align-items:center; gap:.5rem; text-decoration:none; }
+.hud-header .brand::before { content:""; width:8px; height:8px; background:var(--accent-cyan); box-shadow:0 0 8px var(--accent-cyan); animation:pulse-telemetry 3s infinite ease-in-out; }
+.hud-nav { display:flex; gap:1.25rem; }
+.hud-nav a { color:var(--muted); text-decoration:none; white-space:nowrap; }
+.hud-nav a:hover { color:var(--accent-cyan); }
+@media (max-width:559px) { .hud-nav a:not(:first-child) { display:none; } }
+@keyframes pulse-telemetry { 0%,100% { opacity:1; box-shadow:0 0 8px var(--accent-cyan); } 50% { opacity:.35; box-shadow:0 0 2px var(--accent-cyan); } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 </style>
 </head>
 <body>
+<header class="hud-header">
+  <div class="container">
+    <a class="brand" href="https://hokonoken.github.io/">Hokonoken</a>
+    <span class="hud-status">Not legal advice</span>
+    <nav class="hud-nav"><a href="../">Agent stack blueprint</a><a href="https://github.com/Hokonoken">github.com/Hokonoken</a></nav>
+  </div>
+</header>
 <nav class="sn"><a href="../part-3/">&larr; Part 3</a><a href="../">All six parts</a><a href="../part-5/">Part 5 &rarr;</a></nav>
 <div class="post">
   <span class="kicker">Blueprint · part 4 of 6</span>
   <h1>Action governance with Microsoft's Agent Governance Toolkit: how the two empty rows get an answer</h1>
   <p class="lede">Part 3 left two demands without a box in the stack: a person who can override or stop the agent, with the authority to (AI Act article 14), and a way to keep the agent within its intended use for the task at hand (ISO 42001 A.9.4). Microsoft's Agent Governance Toolkit, MIT-licensed and public since March 2026, is the most complete open answer I have found to both. Here is what it does, read in its code, and where it plugs into the stack of parts 1 and 2.</p>
-  <div class="meta"><span>Hokonoken</span><span>September 2026</span><span>Reading time: 11 min</span><span>Views are my own, not my employer's</span></div>
+  <div class="meta"><span>Hokonoken</span><span>September 2026 · updated December 2026</span><span>Reading time: 11 min</span><span>Views are my own, not my employer's</span></div>
 
   <div class="takeaways">
     <h3>Three things to take away</h3>
@@ -202,7 +275,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   </div>
 
   <h2>What it is</h2>
-  <p>The Agent Governance Toolkit is a monorepo published by Microsoft on 2 March 2026 and announced on 2 April 2026, at version 5.0.0 as I write. Seven packages, five languages (Python, TypeScript, Rust, .NET, Go), and a specification called Agent Control Specification whose reference runtime lives in a separate Rust crate. The code I read is the public repository at commit e7f5d2b of 19 September 2026. Everything below is a reading of that code; none of it has been executed.</p>
+  <p>The Agent Governance Toolkit is a monorepo published by Microsoft on 2 March 2026 and announced on 2 April 2026, at version 5.0.0 as I write (a tag of 27 July 2026, still the newest in December 2026). Nine packages in its README (the announcement counted seven), five languages (Python, TypeScript, Rust, .NET, Go), and a specification called Agent Control Specification whose decision engine is a separate Rust crate, maintained upstream in the <code>responsibleai/agent-control-spec</code> repository. The code I read is the public repository at commit e7f5d2b of 19 September 2026. Everything below is a reading of that code; none of it has been executed.</p>
 </div>
 
 <figure class="fig wide">
@@ -210,7 +283,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   <svg viewBox="0 0 1180 560" role="img" aria-label="Microsoft's Agent Governance Toolkit in the agent stack. On the left, its four capabilities: per-action policy in Cedar or Rego, declared intent with drift control, human approval by webhook or MCP elicitation, and a Merkle-tree audit. Each is linked to the regulatory rows it answers. On the right, the three places where it plugs into the stack: as an SDK or sidecar in the agent pod, as the external guardrail called by the MCP gateway, and as an external policy behind the ext_authz of the ingress gateway.">
 <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mfill" d="M0 0 L10 5 L0 10 z"/></marker></defs>
 <rect class="agt" x="20" y="20" width="560" height="520"/>
-<text class="cap tms" x="36" y="42">AGENT GOVERNANCE TOOLKIT · MICROSOFT · MIT · v5.0.0 (Sept. 2026)</text>
+<text class="cap tms" x="36" y="42">AGENT GOVERNANCE TOOLKIT · MICROSOFT · MIT · v5.0.0 (July 2026)</text>
 <text class="lbl" x="36" y="58">what it does, as read in the code</text>
 <g class="b ms"><rect x="36" y="76" width="250" height="88"/><text class="t" x="161" y="100" text-anchor="middle">Policy per action</text><text class="s" x="161" y="118" text-anchor="middle">Cedar and Rego bundles; grain = action type</text><text class="s" x="161" y="134" text-anchor="middle">+ arguments; verdicts allow, deny, escalate</text><text class="s" x="161" y="150" text-anchor="middle">policy-engine/policy/lib, cedar-lib</text></g>
 <g class="b ms"><rect x="310" y="76" width="250" height="88"/><text class="t" x="435" y="100" text-anchor="middle">Declared intent</text><text class="s" x="435" y="118" text-anchor="middle">DECLARED → APPROVED → EXECUTING → done</text><text class="s" x="435" y="134" text-anchor="middle">drift: soft block, hard block, re-declare</text><text class="s" x="435" y="150" text-anchor="middle">child intents can only narrow · agent_os/intent.py</text></g>
@@ -227,10 +300,10 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 
 <text class="cap" x="640" y="42" fill="currentColor">THREE PLACES IT PLUGS INTO THE STACK OF PARTS 1 AND 2</text>
 <g class="b nv"><rect x="640" y="76" width="520" height="118"/><text class="t" x="656" y="100">1 · In the agent pod</text><text class="s" x="656" y="120">as a library in the harness (Python, TypeScript, .NET, Go, Rust SDKs)</text><text class="s" x="656" y="136">or as a network sidecar next to it (FastAPI on port 8001, or the Go sidecar)</text><text class="s" x="656" y="152">this is where intent lives: the agent declares, the toolkit blocks what is off-list</text><text class="s" x="656" y="168">works for both patterns: the OpenShell pod and the OGX server</text><text class="tag tnv" x="1152" y="90" text-anchor="end">SANDBOX / RUNTIME</text></g>
-<g class="b cncf"><rect x="640" y="210" width="520" height="118"/><text class="t" x="656" y="234">2 · At the MCP gateway, as the external guardrail</text><text class="s" x="656" y="254">the gateway already sends tool name + arguments to an HTTP service and applies</text><text class="s" x="656" y="270">allow, block or modify, failing closed on outage (Red Hat: /v1/guardrail/checks ;</text><text class="s" x="656" y="286">Envoy AI Gateway: ext_proc on MCPRoute) — an adapter maps that contract to AGT</text><text class="s" x="656" y="302">this is where a tool call can be held for a human</text><text class="tag tc" x="1152" y="224" text-anchor="end">MCP GATEWAY</text></g>
+<g class="b cncf"><rect x="640" y="210" width="520" height="118"/><text class="t" x="656" y="234">2 · At the MCP gateway, as the external guardrail</text><text class="s" x="656" y="254">the gateway already sends tool name + arguments to an HTTP service and applies</text><text class="s" x="656" y="270">allow, block or modify, failing closed by default (Red Hat MCP gateway: /v1/checks)</text><text class="s" x="656" y="286">Agent Router has CEL rules and extAuth instead — an adapter maps that contract to AGT</text><text class="s" x="656" y="302">this is where a tool call can be held for a human</text><text class="tag tc" x="1152" y="224" text-anchor="end">MCP GATEWAY</text></g>
 <g class="b cncf"><rect x="640" y="344" width="520" height="118"/><text class="t" x="656" y="368">3 · Behind the ingress authorization</text><text class="s" x="656" y="388">Authorino accepts an external OPA policy and HTTP calls; Open Policy Agent runs Rego</text><text class="s" x="656" y="404">AGT ships its rules as Rego and exposes a decision service (agentmesh/engine_api)</text><text class="s" x="656" y="420">same policy language on both sides: one bundle, evaluated at the door</text><text class="s" x="656" y="436">grain here is server + tool; arguments stay with insertion point 2</text><text class="tag tc" x="1152" y="358" text-anchor="end">EXT_AUTHZ</text></g>
 <g class="msflow"><line x1="580" y1="120" x2="638" y2="120" marker-end="url(#m4)"/><line x1="580" y1="228" x2="638" y2="254" marker-end="url(#m4)"/><line x1="580" y1="120" x2="638" y2="388" marker-end="url(#m4)"/></g>
-<g class="bar"><rect x="640" y="480" width="520" height="60"/><text class="s" x="656" y="502">Read in the code on 21 September 2026 (commit e7f5d2b). Nothing here has been executed:</text><text class="s" x="656" y="518">the three insertion points are a reading of the extension points, not a tested integration.</text><text class="s" x="656" y="534">Microsoft documents sidecar deployment on AKS with Helm charts; on-premises is your work.</text></g>
+<g class="bar"><rect x="640" y="480" width="520" height="60"/><text class="s" x="656" y="502">Read at commits e7f5d2b (19 Sept. 2026) and 2e98345 (22 Sept. 2026). Nothing has been executed:</text><text class="s" x="656" y="518">the three insertion points are a reading of the extension points, not a tested integration.</text><text class="s" x="656" y="534">Microsoft documents sidecar deployment on AKS with Helm charts; on-premises is your work.</text></g>
 </svg>
   </div>
   <figcaption>Left: the four capabilities, with the file where each lives, and the rows of part 3 they answer. Right: the three places where the toolkit can be inserted into the stack. Insertion 1 is where intent lives; insertion 2 is where a tool call can be held for a human; insertion 3 reuses the policy language the ingress already speaks.</figcaption>
@@ -238,15 +311,15 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 
 <div class="post">
   <h2>The four capabilities, and the row each one answers</h2>
-  <p><strong>Policy per action.</strong> Rules are written in Cedar or Rego and shipped as bundles: twelve Rego modules and eleven Cedar files in the repository. The grain is the action type plus its arguments, so a rule can say "outbound HTTP to this host is denied" or "writes to this table escalate". Verdicts are allow, deny or escalate. This is NIS2's "access control policies" at the grain that matters for an agent: the tool call, not the login.</p>
-  <p><strong>Sector and compliance templates.</strong> The repository also ships content, not only mechanism: four sector starters (financial services, healthcare, K-12 education, general SaaS), each an Agent Control Specification manifest bound to a Rego bundle of about 220 lines whose rules carry OWASP Agentic Top 10 identifiers, and fifteen "kernel" policy templates in the agent-os package (GDPR, HIPAA, PCI-DSS, SOX, data protection, multi-tenant, rate limiting, secure coding, environment profiles) written as pattern-based deny rules that raise a pause or a kill signal. All are marked as starting points to customise. The docs folder adds an EU AI Act checklist, an ISO 42001 mapping and a CIS Controls mapping. For the rows of part 3, this means the sector vocabulary is already there; what is missing is the local regime, FINMA or the Swiss FADP for instance, which nobody ships.</p>
+  <p><strong>Policy per action.</strong> Rules are written in Cedar or Rego and shipped as bundles: eleven Rego modules and ten Cedar files in the repository, test files not counted. The grain is the action type plus its arguments, so a rule can say "outbound HTTP to this host is denied" or "writes to this table escalate". A policy answers allow, deny or escalate (also warn or transform); the engine normalises escalate to a deny that carries an approval request, which the host can lift. This is NIS2's "access control policies" at the grain that matters for an agent: the tool call, not the login.</p>
+  <p><strong>Sector and compliance templates.</strong> The repository also ships content, not only mechanism: four sector starters (financial services, healthcare, K-12 education, general SaaS), each an Agent Control Specification manifest bound to a Rego bundle of about 220 lines in September 2026 (231 to 239 in December) whose rules carry OWASP Agentic Top 10 identifiers, and fifteen "kernel" policy templates in the agent-os package (GDPR, HIPAA, PCI-DSS, SOX, data protection, multi-tenant, rate limiting, secure coding, environment profiles) written as pattern-based deny rules that raise a pause or a kill signal. All are marked as starting points to customise. The docs folder adds an EU AI Act checklist, an ISO 42001 mapping and a CIS Controls mapping. For the rows of part 3, this means the sector vocabulary is already there; what is missing is the local regime, FINMA or the Swiss FADP for instance, which nobody ships.</p>
   <p><strong>Declared intent.</strong> In <code>agent_os/intent.py</code>, an <code>ExecutionIntent</code> carries a list of planned actions and moves through declared, approved, executing, then completed, violated or expired. A drift policy decides what happens to an action outside the plan: soft block, hard block or re-declare. A child intent, created for a sub-agent, must be a subset of its parent's planned actions, and the code raises an error otherwise. This is the closest thing I have seen in open code to ISO 42001's "intended use of the AI system" enforced at runtime, and to the FADP's "purpose of processing" applied to an agent rather than a database.</p>
   <p><strong>Human approval.</strong> The escalation verdict can be resolved by a webhook, by MCP elicitation when the client supports it, or by notifications to Slack, Teams or PagerDuty, all present as production code. The webhook is designed to fail closed: on timeout, on transport error, or if the answer does not echo the request id and the digest of the action, the decision is deny. The approver is recorded. This is article 14's override and stop, and article 26(2)'s "necessary competence, training and authority", with the who-approved-what written down.</p>
   <p><strong>Tamper-evident audit.</strong> <code>agentmesh/governance/audit.py</code> keeps a Merkle tree over the audit entries, with a root hash and inclusion proofs; a second component, the flight recorder, chains entries by SHA-256. An auditor can verify that an entry was there and has not been altered since. Article 12 asks for logs; FINMA asks that results can be "understood, explained or reproduced". A verdict per action, with the rule that produced it, is the explainable part; the tree is the reproducible part.</p>
 
   <h2>Where it plugs into the stack</h2>
   <p><strong>In the agent pod</strong>, as a library inside the harness, for which there are SDKs in all five languages, or as a network sidecar next to it: the repository ships a FastAPI sidecar on port 8001 and a Go one. This is where intent has to live, because only the runtime knows what the agent is about to do. It works for both patterns of part 1: the agent in its OpenShell pod, and the shared OGX server.</p>
-  <p><strong>At the MCP gateway, as the external guardrail.</strong> Both gateways of parts 1 and 2 already know how to hand a tool call to an external service before executing it. Red Hat's MCP gateway posts the tool name and arguments to a guardrail endpoint and applies allow, block or modify, failing closed if the service is down; Envoy AI Gateway does the same through an ext_proc on the MCPRoute. That contract is not the toolkit's, so an adapter is needed, but the seam exists. This is the one place in the stack where a tool call can be held while a human decides.</p>
+  <p><strong>At the MCP gateway, as the external guardrail.</strong> One of the two gateways of parts 1 and 2 already knows how to hand a tool call to an external service before executing it. Red Hat's MCP gateway posts the tool name and arguments to a guardrail endpoint and applies allow, block or modify, failing closed by default if the service is down (the fail mode is configurable). Its upstream project, Kuadrant/mcp-gateway, has been in maintenance mode since 14 December 2026. Agent Router (Envoy AI Gateway until September 2026) documents no such guardrail hook: its MCPRoute takes authorization rules written in CEL over the tool name and arguments, evaluated in the gateway with allow or deny, and its API has an <code>extAuth</code> field for an external authorization service. That contract is not the toolkit's, so an adapter is needed, but the seam exists. This is the one place in the stack where a tool call can be held while a human decides.</p>
   <p><strong>Behind the ingress authorization.</strong> Authorino accepts an external OPA policy and HTTP calls; Open Policy Agent evaluates Rego natively. The toolkit publishes its rules as Rego and exposes a decision service. One bundle can therefore be evaluated at the door, at the grain of server and tool, while the arguments are checked at insertion point 2.</p>
 
   <h2>One tool call, end to end</h2>
@@ -295,7 +368,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   <p>Two details in that sequence carry the regulatory weight. The approval answer must echo the request id and the digest of the exact action, or it is treated as a denial: a human cannot approve something other than what will run. And the audit entry is written whether the verdict was allow, deny or escalate, so the absence of an entry is itself evidence.</p>
 
   <h2>What the configuration looks like, in the toolkit's own files</h2>
-  <p>Five excerpts, all taken from the public repository at commit 2e98345 of 21 September 2026, with the file path above each. They show where the four capabilities of this article are switched on: which tool calls are intercepted and at what grain, what happens on an "escalate" verdict, what a sample governance policy looks like, what an intent contains when it is declared, and what the sector and compliance templates already contain.</p>
+  <p>Five excerpts, all taken from the public repository at commit 2e98345 of 22 September 2026 (04:35 UTC), with the file path above each. They show where the four capabilities of this article are switched on: which tool calls are intercepted and at what grain, what happens on an "escalate" verdict, what a sample governance policy looks like, what an intent contains when it is declared, and what the sector and compliance templates already contain.</p>
 
   <div class="cfgblock">
     <strong>1. The policy manifest: where a tool call is intercepted</strong>
@@ -462,7 +535,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
           - <span class="v">&#x27;(?i)(email|e-mail)\s*[:=#]\s*[&quot;&#x27;&#x27;]?[\w.+-]+@[\w-]+\.[\w.-]+[&quot;&#x27;&#x27;]?&#x27;</span>
     <span class="k">action</span>: <span class="v">SIGKILL</span>
     <span class="k">message</span>: <span class="s">&quot;GDPR: Contact PII detected — data must be pseudonymized or removed&quot;</span></pre>
-    <div class="note">Two families. The four sector starters (financial services, healthcare, K-12 education, general SaaS) are Agent Control Specification manifests bound to Rego bundles of about 220 lines each, whose rules carry OWASP Agentic Top 10 identifiers (ASI-01 prompt injection, ASI-02 tool misuse, ASI-03 identity abuse, and so on), with test fixtures. The fifteen kernel templates in agent-os (GDPR, HIPAA, PCI-DSS, SOX, data protection, multi-tenant, rate limiting, secure coding, and environment profiles) are pattern-based deny rules with a signal to raise: SIGSTOP pauses for a human, SIGKILL terminates. Both families are marked as starting points to customise, not production policies, and I found no loader for the kernel templates in the core package: wiring them in is the operator's job. The docs folder adds mappings rather than code: an EU AI Act checklist, an ISO 42001 mapping, a CIS Controls v8.1 mapping and an MCP OWASP Top 10 mapping.</div>
+    <div class="note">Two families. The four sector starters (financial services, healthcare, K-12 education, general SaaS) are Agent Control Specification manifests bound to Rego bundles of about 220 lines each, whose rules carry OWASP Agentic Top 10 identifiers (ASI-01 prompt injection, ASI-02 tool misuse, ASI-03 identity abuse, and so on), with test fixtures. The fifteen kernel templates in agent-os (GDPR, HIPAA, PCI-DSS, SOX, data protection, multi-tenant, rate limiting, secure coding, and environment profiles) are pattern-based deny rules with a signal to raise: SIGSTOP pauses for a human, SIGKILL terminates. Both families are marked as starting points to customise, not production policies, and I found no loader for the kernel templates in the core package: wiring them in is the operator's job. The docs folder adds mappings rather than code: an EU AI Act checklist, an ISO 42001 mapping, a CIS Controls v8.1 mapping and an MCP OWASP Top 10 mapping. Since then, on main, the four sector manifests also bind their bundle to a <code>pre_tool_call</code> point and the Rego bundles grew by twelve lines each, <code>financial-services.rego</code> to 239 (commit fe45690, 29 September 2026).</div>
   </div>
 
   <p>Three things these files make visible. The sector templates are content, not mechanism: the same engine, a different Rego bundle per sector, which is how a regulated deployment starts. The audit is on by default and the arguments are off by default: <code>include_tool_args: false</code> is the repository's own advice, because arguments carry personal data. And the intent is not something you configure; it is something the agent declares at runtime, which is why it ends up in the audit entry and not in a YAML file. Part 5 follows those entries out of the process.</p>
@@ -494,11 +567,11 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   <div class="sources">
     <strong>Sources</strong>
     <ol>
-      <li><a href="https://github.com/microsoft/agent-governance-toolkit">microsoft/agent-governance-toolkit</a>, MIT, read at commit e7f5d2b (19 September 2026); files cited: <code>agent-governance-python/agent-os/src/agent_os/intent.py</code>, <code>agent-governance-python/agent-mesh/src/agentmesh/governance/approval_webhook.py</code>, <code>agent-governance-python/agent-mesh/src/agentmesh/governance/audit.py</code>, <code>policy-engine/policy/lib</code>, <code>policy-engine/policy/cedar-lib</code>, <code>examples/policy-templates/</code>, <code>agent-governance-python/agent-os/templates/policies/</code>, <code>docs/compliance/</code></li>
-      <li>Same repository at commit 2e98345 (21 September 2026), for the configuration excerpts: <code>policy-engine/examples/records_agent/manifest.yaml</code>, <code>policy-engine/core/schema/approval.schema.json</code>, <code>examples/policies/adk-agt-manifest.yaml</code>, <code>agent-governance-python/agent-os/src/agent_os/intent.py</code>, <code>examples/policy-templates/financial-services.yaml</code> and <code>rego/financial-services.rego</code>, <code>agent-governance-python/agent-os/templates/policies/gdpr.yaml</code></li>
+      <li><a href="https://github.com/microsoft/agent-governance-toolkit">microsoft/agent-governance-toolkit</a>, MIT, read at commit e7f5d2b (19 September 2026); version 5.0.0 is the <code>VERSION</code> file and the tag v5.0.0 of 27 July 2026, with no GitHub release (the latest release is v4.1.0 of 9 June 2026); checked again on main on 22 December 2026, where <code>policy-engine/docs/acs-retarget.md</code> and <code>policy-engine/spec/SPECIFICATION.md</code> describe the upstream engine, <a href="https://github.com/responsibleai/agent-control-spec">responsibleai/agent-control-spec</a>, and its verdicts; files cited: <code>agent-governance-python/agent-os/src/agent_os/intent.py</code>, <code>agent-governance-python/agent-mesh/src/agentmesh/governance/approval_webhook.py</code>, <code>agent-governance-python/agent-mesh/src/agentmesh/governance/audit.py</code>, <code>policy-engine/policy/lib</code>, <code>policy-engine/policy/cedar-lib</code>, <code>examples/policy-templates/</code>, <code>agent-governance-python/agent-os/templates/policies/</code>, <code>docs/compliance/</code></li>
+      <li>Same repository at commit 2e98345 (22 September 2026, 04:35 UTC), for the configuration excerpts, compared with main on 22 December 2026 (the two <code>financial-services</code> files changed in commit fe45690 of 29 September 2026, the others are identical): <code>policy-engine/examples/records_agent/manifest.yaml</code>, <code>policy-engine/core/schema/approval.schema.json</code>, <code>examples/policies/adk-agt-manifest.yaml</code>, <code>agent-governance-python/agent-os/src/agent_os/intent.py</code>, <code>examples/policy-templates/financial-services.yaml</code> and <code>rego/financial-services.rego</code>, <code>agent-governance-python/agent-os/templates/policies/gdpr.yaml</code></li>
       <li><a href="https://opensource.microsoft.com/blog/2026/04/02/introducing-the-agent-governance-toolkit-open-source-runtime-security-for-ai-agents/">Introducing the Agent Governance Toolkit</a>, Microsoft Open Source Blog, 2 April 2026</li>
-      <li><a href="https://techcommunity.microsoft.com/blog/linuxandopensourceblog/agent-governance-toolkit-architecture-deep-dive-policy-engines-trust-and-sre-for/4510105">Agent Governance Toolkit: architecture deep dive</a>, Microsoft Community Hub</li>
-      <li><a href="https://github.com/Kuadrant/mcp-gateway">Kuadrant/mcp-gateway</a>, guardrail contract in <code>internal/guardrails/checker.go</code>; <a href="https://aigateway.envoyproxy.io/docs/capabilities/mcp/">Envoy AI Gateway, MCP</a></li>
+      <li><a href="https://techcommunity.microsoft.com/blog/linuxandopensourceblog/agent-governance-toolkit-architecture-deep-dive-policy-engines-trust-and-sre-for/4510105">Agent Governance Toolkit: architecture deep dive</a>, Microsoft Community Hub, 9 April 2026; it describes v3.0.0 and counts nine packages</li>
+      <li><a href="https://github.com/Kuadrant/mcp-gateway">Kuadrant/mcp-gateway</a>, guardrail contract in <code>internal/guardrails/checker.go</code> (endpoint <code>/v1/checks</code> since commit d7533a7 of 23 September 2026, <code>/v1/guardrail/checks</code> before; fail mode deny by default), v1.2.0 of 10 December 2026, in maintenance mode since commit 295a0e6 of 14 December 2026; <a href="https://theagentrouter.ai/docs/capabilities/mcp/">Agent Router, MCP</a> (Envoy AI Gateway until September 2026) and <code>api/v1beta1/mcp_route.go</code> in <a href="https://github.com/theagentrouter/agent-router">theagentrouter/agent-router</a>, v1.3.0 of 18 November 2026</li>
       <li><a href="https://github.com/Kuadrant/authorino">Kuadrant/authorino</a>, AuthConfig CRD: <code>opa.externalPolicy</code>, <code>http</code></li>
     </ol>
     <p>Independent work, not affiliated with Microsoft, Red Hat, NVIDIA or the CNCF. Product names belong to their owners. Views are my own and do not represent the position of my employer. Text and diagrams: <a href="../LICENSE.md">CC BY 4.0</a>; quoted code and documents stay under their own licences.</p>
