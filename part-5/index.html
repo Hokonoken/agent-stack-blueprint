@@ -254,6 +254,7 @@ hr { border-top-color:rgba(255,255,255,.08); }
 @keyframes pulse-telemetry { 0%,100% { opacity:1; box-shadow:0 0 8px var(--accent-cyan); } 50% { opacity:.35; box-shadow:0 0 2px var(--accent-cyan); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 </style>
+<!-- flow:head --><link rel="stylesheet" href="../flow.css?v=aef9ab6a"><script src="../flow.js?v=aef9ab6a"></script><!-- /flow:head -->
 </head>
 <body>
 <header class="hud-header">
@@ -314,6 +315,45 @@ hr { border-top-color:rgba(255,255,255,.08); }
 </svg>
   </div>
   <figcaption>One tool call, four records. Records 1, 2 and 4 flow through the OpenTelemetry collector into the trace store, Prometheus, MLflow and the SIEM; record 3 goes to the audit tree by its own path, and its roots are kept with the rest. All must share the trace id and be kept at least six months. The orange box is what no component provides: a witness outside the operator's control.</figcaption>
+<!-- flow:spec --><script>
+FLOW(function(h){
+var G=h.G, T=h.T, Q=h.Q, QA=h.QA, D=h.D;
+var L=QA('g.flow line'), M=QA('g.msflow line');
+var call=G('One tool call');
+var r1=G('1 · OpenTelemetry trace'), r2=G('2 · Gateway tool-call log'), r4=G('4 · Sandbox security events'), r3=G('3 · Verdict and approval record');
+var col=G('OpenTelemetry'), tree=G('Audit tree'), roots=G('Backed-up roots');
+var stores=[G('Jaeger or Tempo'),G('Prometheus + DCGM'),G('MLflow Tracing'),G('SIEM or log store')];
+var capRec=T('FOUR RECORDS'), capSto=T('STORES');
+return {kicker:'Agent stack blueprint · part 5 · from one tool call to evidence', steps:[
+ {label:'Trace',title:'The trace',text:'The agent harness or the OGX server emits OpenTelemetry spans following the GenAI semantic conventions: one span per model invocation, per tool execution, per agent step. Telemetry says what happened. It does not say whether it should have.',
+  start:[call],
+  segs:[{d:D(L[0]),on:[r1]}]},
+ {label:'Tool-call log',title:'The gateway\'s tool-call log',text:'The MCP gateway writes one structured log entry per tool call, with the trace id attached and exported over OTLP. This is the record that answers "who called what on which system", and it is produced by the choke point itself, not by the agent.',
+  start:[call],
+  segs:[{d:D(L[1]),on:[r2]}]},
+ {label:'Verdict',title:'The verdict and the approval',text:'This is the record telemetry does not produce. The governance toolkit writes, for each action, the rule that fired, the verdict, and when a human was involved, who approved.',
+  start:[call],
+  segs:[{d:D(L[3]),on:[r3]}]},
+ {label:'Sandbox events',title:'The sandbox\'s security events',text:'Below the tool call, the OpenShell supervisor emits OCSF events for what the process actually did: files opened, connections attempted, processes spawned, and the policy decision on each.',
+  start:[call],
+  segs:[{d:D(L[2]),on:[r4]}]},
+ {label:'Collector',title:'Through the collector',text:'Records 1, 2 and 4 flow through the OpenTelemetry collector into the trace store, Prometheus, MLflow and the SIEM.',
+  start:[r1,r2,r4],
+  segs:[{d:D(L[4]),on:[col]},{d:D(L[5]),par:true},{d:D(L[6]),par:true},
+        {d:D(L[7]),on:[stores[0]]},{d:D(L[8]),par:true,on:[stores[1]]},{d:D(L[9]),par:true,on:[stores[2]]},{d:D(L[10]),par:true,on:[stores[3]]}]},
+ {label:'Audit tree',title:'The audit tree',text:'Record 3 goes to the audit tree by its own path, not through the collector, and its roots are kept with the rest. The entries go into a Merkle tree with a root hash and inclusion proofs, so an auditor can check that a given entry was present and unchanged.',
+  start:[r3],
+  segs:[{d:D(M[0]),on:[tree]},{d:D(M[1]),on:[roots]}]},
+ {label:'One id, six months',title:'One trace id, six months',text:'All must share the trace id and be kept at least six months. The stack produces the records. Keeping them is the operator\'s job.',
+  start:[capRec,T('trace id: 4bf9')],
+  segs:[{wait:0.5,on:[r1]},{wait:0.5,on:[r2]},{wait:0.5,on:[r4]},{wait:0.9,on:[r3]},
+        {wait:1.2,on:[capSto,stores,roots]}]},
+ {label:'Missing proof',title:'Proof to an outsider',text:'The orange box is what no component provides: a witness outside the operator\'s control. A Merkle tree proves integrity to the operator, not to an outsider.',
+  start:[tree,roots],
+  segs:[{wait:1.0,on:[G('MISSING')]},{wait:1.2,on:[G('WHAT EACH RECORD ANSWERS')]}]}
+]};
+});
+</script><!-- /flow:spec -->
 </figure>
 
 <div class="post">

@@ -210,6 +210,7 @@ hr { border-top-color:rgba(255,255,255,.08); }
 @keyframes pulse-telemetry { 0%,100% { opacity:1; box-shadow:0 0 8px var(--accent-cyan); } 50% { opacity:.35; box-shadow:0 0 2px var(--accent-cyan); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 </style>
+<!-- flow:head --><link rel="stylesheet" href="../flow.css?v=aef9ab6a"><script src="../flow.js?v=aef9ab6a"></script><!-- /flow:head -->
 </head>
 <body>
 <header class="hud-header">
@@ -434,6 +435,53 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 </svg>
   </div>
   <figcaption>The rows are the demands above; the columns are the layers of the stack from parts 1 and 2. A filled cell is where the primary answer lives, a light cell is a layer that contributes. Two things stand out: observability and logs answer more rows than any other layer, and the human-oversight row has no strong answer anywhere.</figcaption>
+<!-- flow:spec --><script>
+FLOW(function(h){
+var T=h.T, QA=h.QA;
+var rq=QA('text.rq'), rs=QA('text.rs'), cells=QA('rect.c1, rect.c2').filter(function(r){return +r.getAttribute('width')>50;}), mh=QA('text.mh');
+var XS=[334,453,571,690,808,926,1045];
+/* row(i): label, sub-label and cells of the i-th requirement (0..13) */
+function rowCells(i){var y=+rq[i].getAttribute('y')-10;return cells.filter(function(r){return +r.getAttribute('y')===y;});}
+function label(i){return [rq[i],rs[i]];}
+function row(i){return [label(i),rowCells(i)];}
+function rows(a,b){var o=[];for(var i=a;i<=b;i++)o.push(row(i));return o;}
+/* head(c): header lines of column c (0..6); col(c): its cells; cell(i,c): one cell */
+function head(c){return mh.filter(function(t){return Math.abs(+t.getAttribute('x')-(XS[c]+55))<3;});}
+function col(c){return cells.filter(function(r){return +r.getAttribute('x')===XS[c];});}
+function cell(i,c){return rowCells(i).filter(function(r){return +r.getAttribute('x')===XS[c];});}
+function colFull(c){return [head(c),col(c)];}
+var legend=[QA('rect.c1, rect.c2').filter(function(r){return +r.getAttribute('width')<50;}),T('primary answer'),T('layer contributes')];
+var all=[rows(0,13),mh];
+var OBS=6, REG=5, MCP=3, ID=0;
+return {kicker:'Agent stack blueprint · part 3 · which layer has to answer', hold:2.2,
+ /* first six rules: the figure's own class rules, copied verbatim from the article's SVG <style>; build.py drops that line (see report) */
+ css:'.mh{font-size:11px;font-weight:600;fill:currentColor} .rq{font-size:12px;font-weight:600;fill:currentColor} .rs{font-size:11px;fill:var(--muted)} .c2{fill:var(--cncf)} .c1{fill:var(--cncf);opacity:.28} .gl{stroke:var(--line);stroke-width:1} '
+    +'svg.fl-stepping .c2.fl-dm.fl-on{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--cncf) 70%,transparent))}',
+ steps:[
+ {label:'Rows',title:'The rows',text:'The rows are the demands of the five texts: the EU AI Act, NIS2, ISO/IEC 42001, the Swiss Data Protection Act, and FINMA\'s guidance for financial institutions.',
+  start:[],
+  segs:[{wait:0.4,on:rows(0,5)},{wait:1.3,on:rows(6,7)},{wait:1.1,on:rows(8,9)},{wait:1.1,on:rows(10,11)},{wait:1.1,on:rows(12,13)}]},
+ {label:'Columns',title:'The columns',text:'The columns are the layers of the stack from parts 1 and 2. A filled cell is where the primary answer lives, a light cell is a layer that contributes.',
+  start:[],
+  segs:[{wait:0.4,on:colFull(0)},{wait:0.6,on:colFull(1)},{wait:0.6,on:colFull(2)},{wait:0.6,on:colFull(3)},{wait:0.6,on:colFull(4)},{wait:0.6,on:colFull(5)},{wait:0.6,on:colFull(6)},{wait:0.9,on:legend}]},
+ {label:'Logs',title:'Logs answer the most rows',text:'Article 12 logs, the six-month retention of Article 26(6), NIS2\'s incident timelines, ISO 42001\'s event logs, FINMA\'s monitoring: all of them start from the same raw material. Observability and logs answer more rows than any other layer.',
+  start:[head(OBS)],
+  segs:[{wait:0.6,on:[label(0),cell(0,OBS)]},{wait:1.1,on:[label(7),cell(7,OBS)]},{wait:1.1,on:[label(8),cell(8,OBS)]},{wait:1.1,on:[label(13),cell(13,OBS)]},{wait:1.3,on:[col(OBS),[2,5,6,11].map(label)]}]},
+ {label:'Oversight',title:'Human oversight is a demand without a box',text:'Article 14 asks for a person who can override an output or interrupt the system through a stop button. Article 26(2) asks that this person have competence and authority. In the stack, the stop button exists at the infrastructure level.',
+  start:[],
+  segs:[{wait:0.4,on:row(1)},{wait:1.6,on:row(4)}]},
+ {label:'Intended use',title:'Intended use: enforced by whom',text:'ISO 42001 A.9.4 assumes the system is used only for what it was documented for. Identity says who the agent is; the MCP gateway says which tools it may call. Neither says what the agent is supposed to be doing right now, for which task.',
+  start:[],
+  segs:[{wait:0.4,on:row(8)},{wait:1.5,on:head(ID)},{wait:1.1,on:head(MCP)}]},
+ {label:'Inventory',title:'The inventory is the easy win',text:'FINMA §2.2 and ISO 42001 both start with an inventory carrying a risk class. The model registry, the MCP catalog, the agent definitions in Git, the signed images: the stack already has the four lists.',
+  start:[],
+  segs:[{wait:0.4,on:row(12)},{wait:1.2,on:head(REG)}]},
+ {label:'What it means',title:'What this means for the stack',text:'Nothing in the five texts requires a specific product. The open-source stack produces the raw material for all of it. The two rows it does not answer, oversight and intended use, are where the next part goes.',
+  start:[],
+  segs:[{wait:0.4,on:all},{wait:2.2,off:all,on:[row(1),row(8)]}]}
+]};
+});
+</script><!-- /flow:spec -->
 </figure>
 
 <div class="post">

@@ -217,6 +217,7 @@ hr { border-top-color:rgba(255,255,255,.08); }
 @keyframes pulse-telemetry { 0%,100% { opacity:1; box-shadow:0 0 8px var(--accent-cyan); } 50% { opacity:.35; box-shadow:0 0 2px var(--accent-cyan); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 </style>
+<!-- flow:head --><link rel="stylesheet" href="../flow.css?v=aef9ab6a"><script src="../flow.js?v=aef9ab6a"></script><!-- /flow:head -->
 </head>
 <body>
 <header class="hud-header">
@@ -325,6 +326,58 @@ hr { border-top-color:rgba(255,255,255,.08); }
 </svg>
   </div>
   <figcaption>The stack, top to bottom: users and the ingress gateway; the control band that deploys and confines agents; the two execution patterns, an agent in its own OpenShell-confined pod (the NemoClaw path) and the shared OGX server behind a Responses API (announced as generally available with Red Hat AI 3.5 in September 2026; listed as a Developer Preview provider in the OpenShift AI 3.6 documentation); the two exits, tools on the right top, inference on the right bottom; observability, platform and hardware. Every box carries its maturity as the project or vendor publishes it. Red is Red Hat, green is NVIDIA, grey is community. The dashed blue block is not in the blueprint: it is where I would plug an action-governance toolkit, and part 4 of this series is about it.</figcaption>
+<!-- flow:spec --><script>
+FLOW(function(h){
+var G=h.G, T=h.T, Q=h.Q;
+var podA=[Q('rect.pod'),T('PATTERN A'),T('OpenShell sandbox')];
+var podB=[Q('rect.svc'),T('PATTERN B'),T('in Red Hat AI')];
+var band=[Q('rect.frame'),T('CONTROL BAND'),G('GitOps'),G('OGX Operator'),G('NemoClaw'),G('OpenShell'),G('Agent Sandbox'),G('SPIFFE'),G('Rossoctl')];
+var agt=[Q('rect.agt'),T('AGT · ACTION'),G('Policy'),G('Intent'),G('Approval'),G('Audit')];
+var agentA=[podA,G('Harness'),G('OpenShell supervisor')];
+var TOOL_A={d:'M600,250 L658,250',on:[G('MCP gateway')]}, TOOL_B={d:'M760,200 L760,180 L965,180 L965,162',on:[G('Authorino'),T('allowed?')]};
+return {kicker:'Agent stack blueprint · part 1 · request flow', steps:[
+ {label:'Request enters',title:'Request enters',text:'A user or an application authenticates with Keycloak and reaches the ingress gateway with a token or an API key.',
+  start:[G('Users')],
+  segs:[{d:'M430,70 L430,98',on:[G('Ingress gateway'),T('OIDC or API key')]},
+        {d:'M600,130 L658,130',on:[G('Keycloak'),T('JWT')]}]},
+ {label:'Control band',title:'Control band',text:'The control band deploys and confines the agents, and gives each runtime a SPIFFE identity.',
+  start:band,
+  segs:[{d:'M230,300 L258,300',on:podA},{d:'M230,520 L258,520',par:true,on:podB}]},
+ {label:'Two patterns',title:'Two patterns',text:'The request reaches the agent through one of two patterns: an agent in its own pod, confined by OpenShell (pattern A), or the shared OGX server, which receives the request on its Responses API (pattern B).',
+  start:[G('Ingress gateway')],
+  segs:[{d:'M430,160 L430,198',on:[podA,G('Harness'),T('direct request')]},
+        {d:'M300,160 L300,182 L245,182 L245,292 a8,8 0 0 1 0,16 L245,470 L258,470',par:true,on:[podB,G('OGX server'),T('Responses API')]}]},
+ {label:'Tool call',title:'Tool call',text:'To act, the agent calls a tool. The MCP gateway asks Authorino whether this identity may use this server and this tool, then routes to the MCP server.',
+  start:agentA,
+  segs:[TOOL_A,TOOL_B,
+        {d:'M860,230 L898,230',on:[G('MCP servers')]},
+        {d:'M1080,230 L1108,230',on:[G('Business systems')]}]},
+ {label:'Refused',title:'Tool call refused',text:'An attacker can make the model want to call a tool, not make the gateway allow it: when Authorino says no, the call stops at the MCP gateway.',
+  start:agentA,
+  segs:[TOOL_A,TOOL_B,
+        {d:'M860,230 L876,230',bad:true,noHead:true,deny:G('MCP gateway'),cross:[884,230]}]},
+ {label:'Governance',title:'Action governance',text:'Not in the blueprint: the gateway can hand the tool name and arguments to an external guardrail service. The dashed blue block is where an action-governance toolkit would plug in (part 4).',
+  start:[G('MCP gateway'),G('AGT · SDK'),G('AGT · server')],
+  segs:[{d:'M741,260 L741,298',on:[agt,T('tool name')]},
+        {d:'M580,382 L612,382 L612,350 L658,350',par:true},
+        {d:'M580,626 L652,626 L652,467 a7,7 0 0 1 0,-14 L652,402',par:true}]},
+ {label:'Inference',title:'Inference',text:'To reason, the agent calls a model. MaaS checks the key and the token quota, the content guardrails filter input and output, llm-d picks the right pod, and KServe serves the model with vLLM on GPU.',
+  start:[agentA,podB,G('OGX server')],
+  segs:[{d:'M600,330 L618,330 a7,7 0 0 1 14,0 L645,330 L645,460 L658,460',on:[G('MaaS')]},
+        {d:'M600,500 L618,500 a7,7 0 0 1 14,0 L645,500 L645,460',par:true,noHead:true},
+        {d:'M860,460 L898,460',on:[G('Guardrails')]},
+        {d:'M1080,460 L1108,460',on:[G('llm-d routing')]},
+        {d:'M1185,490 L1185,522',on:[G('vLLM')]}]},
+ {label:'RAG',title:'RAG',text:'The RAG arrow: from MaaS to the vector store (Milvus, pgvector or Qdrant).',
+  start:[G('MaaS')],
+  segs:[{d:'M760,490 L760,522',on:[G('Vector store'),T('RAG')]}]},
+ {label:'Traces',title:'Traces',text:'Everything emits traces to OpenTelemetry. OpenShell adds OCSF security events; the MCP gateway logs every tool call with the caller, the tool and the server.',
+  start:[podB,G('OGX server'),G('vLLM')],
+  segs:[{d:'M430,660 L430,698',on:[G('OBSERVABILITY'),T('OTLP traces')]},
+        {d:'M1185,584 L1185,698',par:true}]}
+]};
+});
+</script><!-- /flow:spec -->
 </figure>
 
 <div class="post">

@@ -223,6 +223,7 @@ hr { border-top-color:rgba(255,255,255,.08); }
 @keyframes pulse-telemetry { 0%,100% { opacity:1; box-shadow:0 0 8px var(--accent-cyan); } 50% { opacity:.35; box-shadow:0 0 2px var(--accent-cyan); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 </style>
+<!-- flow:head --><link rel="stylesheet" href="../flow.css?v=aef9ab6a"><script src="../flow.js?v=aef9ab6a"></script><!-- /flow:head -->
 </head>
 <body>
 <header class="hud-header">
@@ -331,6 +332,60 @@ hr { border-top-color:rgba(255,255,255,.08); }
 </svg>
   </div>
   <figcaption>Purple is a CNCF project, green NVIDIA, dashed blue Microsoft, grey another foundation. The two execution patterns are the ones from part 1: the agent in its own OpenShell-confined pod, or the shared OGX server behind a Responses API. OGX is open source and runs without Red Hat. The OpenShell box in pattern B is the isolation Red Hat documents as a Technology Preview in OpenShift AI 3.6 (December 2026), installed apart from its operator; that documentation does not tie it to OGX. The bottom label of every box is its maturity as published by its foundation or vendor.</figcaption>
+<!-- flow:spec --><script>
+FLOW(function(h){
+var G=h.G, T=h.T, Q=h.Q, QA=h.QA;
+var podA=[Q('rect.pod'),T('PATTERN A'),T('OpenShell sandbox')];
+var podB=[Q('rect.svc'),T('PATTERN B'),T('OGX is open source')];
+var band=[Q('rect.frame'),T('CONTROL BAND'),G('Argo CD'),G('kagent'),G('NemoClaw'),G('OpenShell'),G('Agent Sandbox'),G('Kyverno'),G('Kubeflow')];
+var agt=[Q('rect.agt'),T('AGT · ACTION'),G('Policy'),G('Intent'),G('Approval'),G('Audit')];
+var agentA=[podA,G('Harness'),G('OpenShell supervisor')];
+var agentB=[podB,G('OGX server')];
+var mcp=G('Agent Router',0), llm=G('Agent Router',1);
+return {kicker:'Agent stack blueprint · part 2 · same flows, open projects only', steps:[
+ {label:'At the door',title:'At the door',text:'Same flows as part 1; only the boxes change. The ingress gateway is Envoy Gateway, the same engine as in the Red Hat stack, and it limits requests at the ingress.',
+  start:[G('Users')],
+  segs:[{d:'M430,70 L430,98',on:[G('Envoy Gateway'),T('OIDC or API key')]},
+        {d:'M600,130 L658,130',on:[G('Keycloak'),T('JWT')]}]},
+ {label:'Control band',title:'Control band',text:'The control band, rebuilt from open projects: kagent (CNCF sandbox) for the agent lifecycle, Kyverno and cosign for admission and signatures, Kubeflow for notebooks and the registry.',
+  start:band,
+  segs:[{d:'M230,300 L258,300',on:podA},{d:'M230,520 L258,520',par:true,on:podB}]},
+ {label:'Two patterns',title:'Two patterns',text:'The two execution patterns are the ones from part 1: the agent in its own OpenShell-confined pod, or the shared OGX server behind a Responses API. OGX is open source and runs without Red Hat.',
+  start:[G('Envoy Gateway')],
+  segs:[{d:'M430,160 L430,198',on:[podA,G('Harness'),G('OpenShell supervisor'),T('direct request')]},
+        {d:'M300,160 L300,182 L245,182 L245,292 a8,8 0 0 1 0,16 L245,470 L258,470',par:true,on:[podB,G('OGX server'),T('Responses API')]}]},
+ {label:'Tool call',title:'Who decides a tool call',text:'Open Policy Agent decides who reaches what at the door; Agent Router\'s MCPRoute decides each call, with its own per-tool authorization in CEL. One point of decision per question.',
+  start:[agentA,agentB],
+  segs:[{d:'M600,250 L625,250 L658,250',on:[mcp]},
+        {d:'M600,520 L625,520 L625,250',par:true,noHead:true},
+        {d:'M760,200 L760,180 L965,180 L965,162',on:[G('Open Policy Agent'),T('JWT checked')]},
+        {d:'M860,230 L898,230',on:[G('MCP servers')]},
+        {d:'M1080,230 L1108,230',on:[G('Business systems')]}]},
+ {label:'Governance',title:'Action governance',text:'The dashed blue block is Microsoft\'s Agent Governance Toolkit (MIT): a proposed insertion, not in the blueprint. An agent governed by the toolkit needs no Microsoft account.',
+  start:[mcp,G('AGT · SDK'),G('AGT · server')],
+  segs:[{d:'M741,260 L741,298',on:[agt,T('tool name')]},
+        {d:'M580,382 L612,382 L612,350 L658,350',par:true},
+        {d:'M580,626 L652,626 L652,467 a7,7 0 0 1 0,-14 L652,402',par:true}]},
+ {label:'Tokens',title:'Requests versus tokens',text:'Envoy Gateway limits requests at the ingress. Agent Router limits tokens on the LLM route, which is the quantity that costs money. NeMo Guardrails filters alone, and NIM stays optional: vLLM does the serving job.',
+  start:[agentA,agentB,G('Envoy Gateway')],
+  segs:[{d:'M600,330 L618,330 a7,7 0 0 1 14,0 L645,330 L645,460 L658,460',on:[llm]},
+        {d:'M600,500 L618,500 a7,7 0 0 1 14,0 L645,500 L645,460',par:true,noHead:true},
+        {d:'M860,460 L898,460',on:[G('NeMo Guardrails')]},
+        {d:'M1080,460 L1108,460',on:[G('llm-d routing')]},
+        {d:'M1185,490 L1185,522',on:[G('vLLM')]}]},
+ {label:'RAG',title:'RAG',text:'The RAG arrow: from the Agent Router to the vector store (Milvus, pgvector or Qdrant).',
+  start:[llm],
+  segs:[{d:'M760,490 L760,522',on:[G('Vector store'),T('RAG')]}]},
+ {label:'Traces',title:'Traces',text:'Traces go to Jaeger (CNCF graduated) in place of Tempo and MLflow; what you lose is MLflow experiment tracking, which can be added.',
+  start:[agentB,G('vLLM')],
+  segs:[{d:'M430,660 L430,698',on:[G('OBSERVABILITY'),T('OTLP traces')]},
+        {d:'M1185,584 L1185,698',par:true}]},
+ {label:'The price',title:'What you take on',text:'Count the boxes: about twenty projects from six foundations and two vendors, each with its own release cadence and its own security advisories. Without a platform vendor, that calendar is yours.',
+  start:[],
+  segs:[{wait:0.5,on:[QA('g.b')]},{wait:1.5}]}
+]};
+});
+</script><!-- /flow:spec -->
 </figure>
 
 <section class="wide replsec">

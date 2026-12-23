@@ -249,6 +249,7 @@ hr { border-top-color:rgba(255,255,255,.08); }
 @keyframes pulse-telemetry { 0%,100% { opacity:1; box-shadow:0 0 8px var(--accent-cyan); } 50% { opacity:.35; box-shadow:0 0 2px var(--accent-cyan); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 </style>
+<!-- flow:head --><link rel="stylesheet" href="../flow.css?v=aef9ab6a"><script src="../flow.js?v=aef9ab6a"></script><!-- /flow:head -->
 </head>
 <body>
 <header class="hud-header">
@@ -307,6 +308,42 @@ hr { border-top-color:rgba(255,255,255,.08); }
 </svg>
   </div>
   <figcaption>Left: the four capabilities, with the file where each lives, and the rows of part 3 they answer. Right: the three places where the toolkit can be inserted into the stack. Insertion 1 is where intent lives; insertion 2 is where a tool call can be held for a human; insertion 3 reuses the policy language the ingress already speaks.</figcaption>
+<!-- flow:spec --><script>
+FLOW(function(h){
+var G=h.G, T=h.T, Q=h.Q, QA=h.QA, D=h.D;
+var frame=[Q('rect.agt'),T('AGENT GOVERNANCE TOOLKIT'),T('what it does, as read')];
+var rows=T('WHICH ROWS OF PART 3');
+var arrows=QA('g.msflow line');
+var places=T('THREE PLACES');
+var not=[T('WHAT IT DOES NOT DO'),T('no Kubernetes admission'),T('the intent module lives')];
+return {kicker:'Agent stack blueprint · part 4 · the toolkit in the stack', steps:[
+ {label:'Policy',title:'Policy per action',text:'Rules are written in Cedar or Rego and shipped as bundles. The grain is the action type plus its arguments; a policy answers allow, deny or escalate. This is NIS2\'s "access control policies" at the grain that matters for an agent: the tool call, not the login.',
+  start:[frame,G('Policy per action')],
+  segs:[{wait:1.6,on:[rows,G('NIS2 art. 21(2)')]}]},
+ {label:'Intent',title:'Declared intent',text:'An intent carries a list of planned actions and moves through declared, approved, executing. A drift policy decides what happens to an action outside the plan; a child intent must be a subset of its parent\'s. The closest thing in open code to ISO 42001\'s "intended use" enforced at runtime, and to the FADP\'s "purpose of processing".',
+  start:[frame,G('Declared intent')],
+  segs:[{wait:1.6,on:[rows,G('ISO 42001 A.9.4')]}]},
+ {label:'Approval',title:'Human approval',text:'The escalation verdict can be resolved by a webhook, by MCP elicitation, or by notifications to Slack, Teams or PagerDuty. The webhook is designed to fail closed, and the approver is recorded. This is article 14\'s override and stop, and article 26(2)\'s authority.',
+  start:[frame,G('Human approval')],
+  segs:[{wait:1.6,on:[rows,G('AI Act art. 14')]}]},
+ {label:'Audit',title:'Tamper-evident audit',text:'A Merkle tree over the audit entries, with a root hash and inclusion proofs, plus a flight recorder that chains entries by SHA-256. Article 12 asks for logs; FINMA asks that results can be "understood, explained or reproduced".',
+  start:[frame,G('Audit, tamper-evident')],
+  segs:[{wait:1.6,on:[rows,G('AI Act art. 12')]}]},
+ {label:'Agent pod',title:'In the agent pod',text:'As a library inside the harness, or as a network sidecar next to it. This is where intent has to live, because only the runtime knows what the agent is about to do. It works for both patterns of part 1: the agent in its OpenShell pod, and the shared OGX server.',
+  start:[frame,G('Declared intent'),places],
+  segs:[{d:D(arrows[0]),on:[G('1 · In the agent pod')]}]},
+ {label:'MCP gateway',title:'At the MCP gateway, as the external guardrail',text:'The gateway posts the tool name and arguments to a guardrail endpoint and applies allow, block or modify, failing closed by default. This is the one place in the stack where a tool call can be held while a human decides.',
+  start:[frame,G('Human approval'),places],
+  segs:[{d:D(arrows[1]),on:[G('2 · At the MCP gateway')]}]},
+ {label:'Ingress',title:'Behind the ingress authorization',text:'Authorino accepts an external OPA policy and HTTP calls; the toolkit publishes its rules as Rego and exposes a decision service. One bundle can therefore be evaluated at the door, at the grain of server and tool, while the arguments are checked at insertion point 2.',
+  start:[frame,G('Policy per action'),places],
+  segs:[{d:D(arrows[2]),on:[G('3 · Behind the ingress')]}]},
+ {label:'Limits',title:'What it does not do',text:'No Kubernetes admission, no console, partial tenant isolation; intent lives in one module, and the audit tree has no external witness. The three insertion points are a reading of the extension points, not a tested integration.',
+  start:[frame,not[0]],
+  segs:[{wait:0.8,on:[not[1]]},{wait:1.2,on:[not[2]]},{wait:1.4,on:[G('Read at commits')]}]}
+]};
+});
+</script><!-- /flow:spec -->
 </figure>
 
 <div class="post">
@@ -363,6 +400,43 @@ hr { border-top-color:rgba(255,255,255,.08); }
 <text class="lbl" x="590" y="548" text-anchor="middle">solid = request · dashed = answer · the toolkit's column is active from the first declaration to the audit entry</text>
 </svg>
   </div>
+<!-- flow:spec --><script>
+FLOW(function(h){
+var G=h.G, T=h.T, Q=h.Q, QA=h.QA, D=h.D;
+var ar=QA('line[marker-end], path[marker-end]');           // the ten arrows, in order
+function A(n,more){return {d:D(ar[n-1]),on:[ar[n-1],T(n+' ·'),more||null]};}
+var act=Q('rect[stroke-dasharray="3 2"]');
+var agent=G('Agent'), kit=[G('Toolkit'),act], gw=G('MCP gateway'), human=G('Human'), srv=G('MCP server');
+var legend=T('solid = request');
+var bar=G('if 7 times out');
+return {kicker:'Agent stack blueprint · part 4 · one tool call, end to end', speed:150,
+ steps:[
+ {label:'Intent',title:'Intent declared and approved',text:'The agent declares what it plans to do, a list of planned actions, and the plan is approved. Anything outside it is blocked or forces a re-declaration.',
+  start:[agent,legend],
+  segs:[A(1,kit),A(2)]},
+ {label:'Tool call',title:'Tool call and guardrail check',text:'The agent calls a tool through the MCP gateway. Before executing it, the gateway posts the tool name and arguments to the guardrail: the toolkit.',
+  start:[agent,legend],
+  segs:[A(3,gw),A(4,kit)]},
+ {label:'Verdict',title:'Verdict: escalate',text:'A policy, in Cedar or Rego, answers allow, deny or escalate. Here the verdict is escalate: a deny that carries an approval request, which the host can lift.',
+  start:[kit,gw,legend],
+  segs:[A(5)]},
+ {label:'Approval',title:'A human approves',text:'The toolkit sends an approval request with the id and the digest of the action. The human approves by echoing both: a human cannot approve something other than what will run. The approver is recorded.',
+  start:[kit,legend],
+  segs:[A(6,human),A(7)]},
+ {label:'Allow',title:'Allow, and the tool runs',text:'The toolkit answers allow, and the gateway calls the MCP server.',
+  start:[kit,human,legend],
+  segs:[A(8,gw),A(9,srv)]},
+ {label:'Audit',title:'Audit entry',text:'An audit entry is appended to the Merkle tree. It is written whether the verdict was allow, deny or escalate, so the absence of an entry is itself evidence.',
+  start:[kit,legend],
+  segs:[A(10)]},
+ {label:'Denied',title:'Fail closed',text:'If the answer times out, fails in transport, or does not echo the exact id and digest, the verdict is deny. The audit entry is still written.',
+  start:[kit,legend],
+  segs:[A(6,human),
+        {d:D(ar[6]),bad:true,on:[T('7 ·'),bar],deny:G('Toolkit'),cross:[392,390]},
+        A(10)]}
+]};
+});
+</script><!-- /flow:spec -->
 </figure>
 <div class="post">
   <p>Two details in that sequence carry the regulatory weight. The approval answer must echo the request id and the digest of the exact action, or it is treated as a denial: a human cannot approve something other than what will run. And the audit entry is written whether the verdict was allow, deny or escalate, so the absence of an entry is itself evidence.</p>
