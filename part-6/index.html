@@ -259,6 +259,7 @@ hr { border-top-color:rgba(255,255,255,.08); }
 @keyframes pulse-telemetry { 0%,100% { opacity:1; box-shadow:0 0 8px var(--accent-cyan); } 50% { opacity:.35; box-shadow:0 0 2px var(--accent-cyan); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
 </style>
+<!-- flow:head --><link rel="stylesheet" href="../flow.css?v=aef9ab6a"><script src="../flow.js?v=aef9ab6a"></script><!-- /flow:head -->
 </head>
 <body>
 <header class="hud-header">
@@ -316,6 +317,42 @@ hr { border-top-color:rgba(255,255,255,.08); }
 </svg>
   </div>
   <figcaption>Two llm-d pools behind one HTTPRoute. Green starts at zero, receives mirrored traffic, passes the analysis, then takes requests in steps while blue stays warm. The orange box is the gate: measurements and replayed sets, criteria written before the run, a person who promotes and whose approval is recorded. Mechanism documented by llm-d for gateway mode; on classic KServe, the equivalent is the canary: <code>canaryTrafficPercent</code> in Knative (serverless) mode, <code>spec.canary</code> with <code>trafficPercent</code> in Standard mode on the Gateway API since v0.21.</figcaption>
+<!-- flow:spec --><script>
+FLOW(function(h){
+var G=h.G, T=h.T, Q=h.Q, QA=h.QA, D=h.D;
+var agents=G('Agents'), gw=G('Inference gateway'), blue=G('BLUE pool'), green=G('GREEN pool'), gate=G('GATE'), reg=G('Model registry');
+var W=QA('g.wflow polyline'), S=QA('g.shadow > *');
+var REQ=D(Q('g.flow line')), BLUE=D(Q('g.wflow2 polyline')), GREEN=D(W[0]), PROMO=D(W[1]);
+var SHADOW=D(S[0]), MEASURED=D(S[1]), DEPLOYS=D(S[2]);
+return {kicker:'Agent stack blueprint · part 6 · blue/green rollout of a model', speed:120, steps:[
+ {label:'One name',title:'Two pools behind one name',text:'A rollout is two llm-d InferencePools and one HTTPRoute whose weights move. The agents keep calling the same model name; the version behind it changes without any client touching its configuration.',
+  start:[agents],
+  segs:[{d:REQ,on:[gw,T('request')]},
+        {d:BLUE,on:[blue,T('blue')]}]},
+ {label:'Candidate',title:'The candidate',text:'The candidate is declared, its image signed, and Argo CD creates the green pool. Green starts at zero and is warmed before it sees a request.',
+  start:[reg],
+  segs:[{d:DEPLOYS,on:[green,T('deploys')]}]},
+ {label:'Shadow',title:'Mirrored traffic',text:'Green receives mirrored traffic: a period where both versions run and the new one can be examined under real traffic without answering anyone.',
+  start:[gw,blue,T('blue')],
+  segs:[{d:SHADOW,on:[green,T('shadow')]}]},
+ {label:'Analysis',title:'The analysis before promotion',text:'Argo Rollouts runs an AnalysisRun: the Prometheus provider reads what the stack already exports, the Job provider runs the replayed test sets. A criterion per check, written before the run.',
+  start:[green],
+  segs:[{d:MEASURED,on:[gate,T('measured')]}]},
+ {label:'Abort',title:'One failure aborts',text:'Each check returns pass or fail, with failureLimit zero so that one failure aborts the rollout. Blue is untouched.',
+  start:[green,blue],
+  segs:[{d:MEASURED,on:[gate,T('measured')]},
+        {d:'M850,346 L824,346',bad:true,noHead:true,deny:gate,cross:[814,346]}]},
+ {label:'Promotion',title:'A person promotes',text:'The Rollout pauses before the weights move; a person promotes, and it is recorded. Green then takes requests in steps while blue stays warm.',
+  start:[gate],
+  segs:[{d:PROMO,on:[gw,T('promotion')]},
+        {d:GREEN,on:[green,T('green')]},
+        {d:BLUE,par:true,on:[blue,T('blue')]}]},
+ {label:'Rollback',title:'Rollback is a weight',text:'Rollback is a weight, not a redeployment. Blue stays loaded for a day. Setting its weight back to one hundred takes seconds.',
+  start:[gw,T('promotion')],
+  segs:[{d:BLUE,on:[blue,T('blue')]}]}
+]};
+});
+</script><!-- /flow:spec -->
 </figure>
 
 <div class="post">
