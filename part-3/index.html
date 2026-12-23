@@ -355,7 +355,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 <text class="rs" x="20" y="142">Human oversight: override, stop button</text>
 <rect class="c1" x="453" y="119" width="111" height="24" rx="3"/>
 <rect class="c1" x="571" y="119" width="111" height="24" rx="3"/>
-<rect class="c2" x="690" y="119" width="111" height="24" rx="3"/>
+<rect class="c1" x="690" y="119" width="111" height="24" rx="3"/>
 <line class="gl" x1="20" y1="146" x2="1160" y2="146"/>
 <text class="rq" x="20" y="159">AI Act art. 9, 15</text>
 <text class="rs" x="20" y="172">Risk management; robustness, cybersecurity</text>
@@ -396,7 +396,7 @@ pre.cfg{font-size:13.5px;line-height:1.6}
 <text class="rq" x="20" y="339">ISO 42001 A.6.2.8, A.9.4</text>
 <text class="rs" x="20" y="352">Event logs; intended use only</text>
 <rect class="c1" x="571" y="329" width="111" height="24" rx="3"/>
-<rect class="c2" x="690" y="329" width="111" height="24" rx="3"/>
+<rect class="c1" x="690" y="329" width="111" height="24" rx="3"/>
 <rect class="c2" x="1045" y="329" width="111" height="24" rx="3"/>
 <line class="gl" x1="20" y1="356" x2="1160" y2="356"/>
 <text class="rq" x="20" y="369">ISO 42001 A.5, A.10</text>
@@ -440,14 +440,14 @@ pre.cfg{font-size:13.5px;line-height:1.6}
   <h2>Reading the matrix</h2>
   <p><strong>Logs answer the most rows, and the stack already produces them.</strong> Article 12 logs, the six-month retention of Article 26(6), NIS2's incident timelines, ISO 42001's event logs, FINMA's monitoring: all of them start from the same raw material. OpenTelemetry traces from the agent, the MCP gateway's record of every tool call with caller, tool and server, OpenShell's OCSF security events, DCGM's GPU metrics. What the stack does not do by itself is keep them for six months in a form an auditor can read, and tie a tool call to the person who was accountable for it. That is a retention and correlation job, and it is where most first audits fail.</p>
   <p><strong>Human oversight is a demand without a box.</strong> Article 14 asks for a person who can override an output or interrupt the system through a stop button. Article 26(2) asks that this person have competence and authority. In the stack, the stop button exists at the infrastructure level: revoke the agent's identity at Keycloak or SPIRE, remove the tool from the MCP gateway's allowlist, scale the pod to zero. None of that is a surface a business user or a compliance officer would recognise as "a stop button". Red Hat's own blueprint says it: human approval workflows still need product-level patterns. Part 4 looks at what Microsoft's Agent Governance Toolkit brings to exactly this row.</p>
-  <p><strong>Intended use is enforced by whom?</strong> ISO 42001 A.9.4 and the FADP's "purpose of processing" both assume the system is used only for what it was documented for. Identity says who the agent is; the MCP gateway says which tools it may call. Neither says what the agent is supposed to be doing right now, for which task. An agent allowed to read the CRM and write to the ERP is within its permissions whether it is reconciling an invoice or doing something nobody asked for. This is the second row where the stack has no strong cell.</p>
+  <p><strong>Intended use is enforced by whom?</strong> ISO 42001 A.9.4 and the FADP's "purpose of processing" both assume the system is used only for what it was documented for. Identity says who the agent is; the MCP gateway says which tools it may call. Neither says what the agent is supposed to be doing right now, for which task. An agent allowed to read the CRM and write to the ERP is within its permissions whether it is reconciling an invoice or doing something nobody asked for. This is the second demand for which the stack has no strong cell.</p>
   <p><strong>The inventory is the easy win.</strong> FINMA §2.2 and ISO 42001 both start with an inventory carrying a risk class. The model registry, the MCP catalog, the agent definitions in Git, the signed images: the stack already has the four lists. Joining them into one inventory with a risk class per agent is mostly discipline, and it is the first thing a supervisor asks for.</p>
 
   <h2>What changed in July 2026, and what did not</h2>
   <p>Regulation (EU) 2026/1744, the "Digital Omnibus on AI", was published on 24 July 2026 and entered into force on 27 July. It moves the application date of the high-risk obligations to 2 December 2027 for Annex III systems and 2 August 2028 for systems embedded in regulated products, and narrows the definition of a safety component. It does not touch the content of Articles 9 to 15 or Article 26, and it does not move Article 50: since 2 August 2026, providers must design AI systems that interact with people so that those people are told they are dealing with an AI, and deployers carry their own disclosure duties for synthetic content, with a four-month transition, which ended on 2 December 2026, for synthetic-media systems already on the market. Sixteen months more to build the evidence chain; no more time on transparency.</p>
 
   <div class="gaps">
-    <p><strong>What this means for the stack of parts 1 and 2.</strong> Nothing in the five texts requires a specific product. They require that logs exist and are kept, that a person can stop the system and be shown to have had the authority to, that the system is only used for its purpose, that there is an inventory, and that incidents are reported on a clock. The open-source stack produces the raw material for all of it. The two rows it does not answer, oversight and intended use, are where the next part goes.</p>
+    <p><strong>What this means for the stack of parts 1 and 2.</strong> Nothing in the five texts requires a specific product. They require that logs exist and are kept, that a person can stop the system and be shown to have had the authority to, that the system is only used for its purpose, that there is an inventory, and that incidents are reported on a clock. The open-source stack produces the raw material for all of it. The two demands it does not answer, oversight and intended use, are where the next part goes.</p>
   </div>
 
   <div class="cta">
